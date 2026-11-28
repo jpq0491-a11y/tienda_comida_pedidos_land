@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\CalculadoraDistancia;
 use App\Services\Carrito;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -21,7 +22,7 @@ use Throwable;
  */
 class CheckoutController extends Controller
 {
-    public function create(Carrito $carrito): View|RedirectResponse
+    public function create(Request $request, Carrito $carrito): View|RedirectResponse
     {
         $lineas = $carrito->lineas();
 
@@ -31,10 +32,18 @@ class CheckoutController extends Controller
                 ->with('error', 'Tu carrito está vacío. Agrega platillos antes de hacer tu pedido.');
         }
 
+        // Cliente con cuenta: el nombre sale de su cuenta y el teléfono de su último pedido
+        // (users no tiene teléfono). El invitado ve los campos vacíos, como siempre.
+        // El operador ?-> devuelve null si no hay sesión o si todavía no tiene pedidos.
+        $usuario = $request->user();
+        $ultimoPedido = $usuario?->pedidos()->latest('id')->first();
+
         return view('tienda.checkout', [
             'lineas' => $lineas,
             'total' => round($lineas->sum('subtotal'), 2),
             'sucursal' => Sucursal::first(),
+            'nombreSugerido' => $usuario?->name,
+            'telefonoSugerido' => $ultimoPedido?->telefono,
         ]);
     }
 
@@ -68,12 +77,15 @@ class CheckoutController extends Controller
 
         // DB::transaction no es una consulta: agrupa el pedido y sus productos para que se guarden
         // todos o ninguno. Si algo falla a la mitad, no queda un pedido sin productos.
-        $pedido = DB::transaction(function () use ($datos, $lineas, $sucursal, $distanciaKm) {
+        // Con sesión, el pedido queda en la cuenta del cliente; el invitado compra igual (user_id null)
+        $userId = $request->user()?->id;
+
+        $pedido = DB::transaction(function () use ($datos, $lineas, $sucursal, $distanciaKm, $userId) {
             // Datos del formulario (ya validados, incluye tipo_entrega, y la dirección, las coordenadas
             // y paga_con solo si es a domicilio) + los que decide el servidor
             $pedido = Pedido::create(array_merge($datos, [
                 'folio' => $this->generarFolio(),
-                'user_id' => null, // en la Etapa 8 se liga a la cuenta del cliente si inició sesión
+                'user_id' => $userId,
                 'sucursal_id' => $sucursal->id,
                 'distancia_km' => $distanciaKm,
                 'metodo_pago' => 'efectivo',

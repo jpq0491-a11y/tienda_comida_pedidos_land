@@ -14,11 +14,19 @@
                         <div class="bg-white rounded-3 p-4 mb-4">
                             <h5 class="fw-bolder mb-3">Tus datos</h5>
 
+                            {{-- Con sesión, el pedido se guarda en su cuenta (CheckoutController@store pone el user_id) --}}
+                            @auth
+                                <p class="small text-muted mb-3">
+                                    <i class="bi bi-person-check"></i>
+                                    Este pedido se guardará en tu cuenta ({{ auth()->user()->email }}).
+                                </p>
+                            @endauth
+
                             <div class="mb-3">
                                 <label for="nombre_cliente" class="form-label">Nombre</label>
                                 <input type="text" class="form-control @error('nombre_cliente') is-invalid @enderror"
                                     id="nombre_cliente" name="nombre_cliente"
-                                    value="{{ old('nombre_cliente') }}" maxlength="100" autocomplete="name" required>
+                                    value="{{ old('nombre_cliente', $nombreSugerido) }}" maxlength="100" autocomplete="name" required>
                                 @error('nombre_cliente')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -29,7 +37,7 @@
                                 {{-- pattern: exactamente 10 dígitos; el servidor lo vuelve a validar --}}
                                 <input type="tel" class="form-control @error('telefono') is-invalid @enderror"
                                     id="telefono" name="telefono"
-                                    value="{{ old('telefono') }}" pattern="[0-9]{10}" maxlength="10" inputmode="numeric"
+                                    value="{{ old('telefono', $telefonoSugerido) }}" pattern="[0-9]{10}" maxlength="10" inputmode="numeric"
                                     autocomplete="tel" aria-describedby="ayuda-telefono" required>
                                 @error('telefono')
                                     <div class="invalid-feedback">{{ $message }}</div>
