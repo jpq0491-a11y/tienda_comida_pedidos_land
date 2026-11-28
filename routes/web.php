@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\MisPedidosController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProductoController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,13 @@ Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.c
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 // {pedido:folio}: Laravel busca el pedido por su folio en lugar del id (404 si no existe)
 Route::get('/pedido/{pedido:folio}', [CheckoutController::class, 'confirmacion'])->name('pedido.confirmacion');
+
+// Historial del cliente con cuenta: sin sesión, el middleware auth lo manda al login
+// y después de entrar regresa aquí (redirect()->intended en LoginResponse)
+Route::middleware('auth')->group(function () {
+    Route::get('/mis-pedidos', [MisPedidosController::class, 'index'])->name('mis-pedidos.index');
+    Route::get('/mis-pedidos/{pedido}', [MisPedidosController::class, 'show'])->name('mis-pedidos.show');
+});
 
 // Panel de administración: requiere sesión iniciada y pasar el Gate 'administrar'
 Route::middleware(['auth', 'can:administrar'])->prefix('admin')->name('admin.')->group(function () {

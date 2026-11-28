@@ -62,6 +62,11 @@
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
+                                <a class="dropdown-item" href="{{ route('mis-pedidos.index') }}">
+                                    <i class="bi bi-receipt"></i> Mis pedidos
+                                </a>
+                            </li>
+                            <li>
                                 <a class="dropdown-item" href="{{ route('profile.edit') }}">
                                     <i class="bi bi-gear"></i> Mi cuenta
                                 </a>
