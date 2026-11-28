@@ -1,6 +1,9 @@
 <x-layout-admin titulo="Pedido {{ $pedido->folio }}">
     <x-titulo-pagina titulo="Pedido {{ $pedido->folio }}">
         <x-estado-pedido :estado="$pedido->estado" class="fs-6" />
+        <a href="{{ route('pedido.ticket', $pedido) }}" class="btn btn-outline-secondary btn-sm ms-2">
+            <i class="bi bi-file-earmark-pdf"></i> Ticket PDF
+        </a>
     </x-titulo-pagina>
 
     <x-errores-formulario />
