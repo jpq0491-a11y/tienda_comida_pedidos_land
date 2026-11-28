@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePedidoRequest;
+use App\Mail\PedidoConfirmado;
 use App\Mail\PedidoNuevo;
 use App\Models\Pedido;
 use App\Models\Sucursal;
@@ -113,6 +114,7 @@ class CheckoutController extends Controller
         session()->forget('carrito');
 
         $this->avisarAdministradores($pedido);
+        $this->confirmarAlCliente($pedido);
 
         return redirect()->route('pedido.confirmacion', $pedido)
             ->with('exito', '¡Recibimos tu pedido! Guarda tu folio por si necesitas consultarlo.');
@@ -143,6 +145,23 @@ class CheckoutController extends Controller
 
         try {
             Mail::to($correos)->send(new PedidoNuevo($pedido));
+        } catch (Throwable $error) {
+            report($error);
+        }
+    }
+
+    /**
+     * Manda la confirmación al correo de la cuenta del cliente. El invitado no da correo, así que no recibe nada.
+     * Igual que con el admin: si el correo falla, el pedido ya está guardado y solo se registra el error.
+     */
+    private function confirmarAlCliente(Pedido $pedido): void
+    {
+        if ($pedido->user === null) {
+            return;
+        }
+
+        try {
+            Mail::to($pedido->user)->send(new PedidoConfirmado($pedido));
         } catch (Throwable $error) {
             report($error);
         }
