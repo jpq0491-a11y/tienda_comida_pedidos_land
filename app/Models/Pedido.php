@@ -114,7 +114,7 @@ class Pedido extends Model
         return $this->belongsTo(Sucursal::class);
     }
 
-    // Hoy siempre es null (pedidos de invitado); queda listo para cuentas de cliente
+    // Cuenta del cliente que hizo el pedido; null si compró como invitado
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

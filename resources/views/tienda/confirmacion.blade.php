@@ -16,10 +16,14 @@
                         <p class="mb-3">
                             Estado: <x-estado-pedido :estado="$pedido->estado" />
                         </p>
-                        {{-- El teléfono no se muestra: cualquiera con el enlace podría verlo --}}
                         <p class="mb-3">
                             <i class="bi bi-person text-tienda me-1"></i>
                             A nombre de <strong>{{ $pedido->nombre_cliente }}</strong>
+                            {{-- El teléfono solo lo ve el dueño del pedido o el admin (PedidoPolicy@view):
+                                 la página de confirmación es pública y cualquiera con el enlace podría verlo --}}
+                            @can('view', $pedido)
+                                <br><span class="text-body-secondary small">Tel. {{ $pedido->telefono }}</span>
+                            @endcan
                         </p>
                         @if ($pedido->tipo_entrega === 'domicilio')
                             <p class="mb-3">
@@ -88,7 +92,13 @@
                 </div>
             </div>
 
-            <div class="text-center mt-4">
+            <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
+                {{-- Si el pedido es de su cuenta, puede ir a su historial (la vista también se usa en Mis pedidos) --}}
+                @if ($pedido->user_id !== null && $pedido->user_id === auth()->id())
+                    <a class="btn btn-outline-tienda" href="{{ route('mis-pedidos.index') }}">
+                        <i class="bi bi-receipt"></i> Mis pedidos
+                    </a>
+                @endif
                 <a class="btn btn-tienda" href="{{ route('menu') }}">Volver al menú</a>
             </div>
         </div>

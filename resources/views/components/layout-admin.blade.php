@@ -51,6 +51,12 @@
                                 <i class="bi bi-receipt"></i> Pedidos
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.clientes.*') ? 'active' : '' }}"
+                                href="{{ route('admin.clientes.index') }}">
+                                <i class="bi bi-people"></i> Clientes
+                            </a>
+                        </li>
                     </ul>
                 @endcan
 

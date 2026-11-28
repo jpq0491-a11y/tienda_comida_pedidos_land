@@ -3,8 +3,10 @@
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\MisPedidosController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProductoController;
 use Illuminate\Support\Facades\Route;
@@ -28,8 +30,11 @@ Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.s
 // {pedido:folio}: Laravel busca el pedido por su folio en lugar del id (404 si no existe)
 Route::get('/pedido/{pedido:folio}', [CheckoutController::class, 'confirmacion'])->name('pedido.confirmacion');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+// Historial del cliente con cuenta: sin sesión, el middleware auth lo manda al login
+// y después de entrar regresa aquí (redirect()->intended en LoginResponse)
+Route::middleware('auth')->group(function () {
+    Route::get('/mis-pedidos', [MisPedidosController::class, 'index'])->name('mis-pedidos.index');
+    Route::get('/mis-pedidos/{pedido}', [MisPedidosController::class, 'show'])->name('mis-pedidos.show');
 });
 
 // Panel de administración: requiere sesión iniciada y pasar el Gate 'administrar'
@@ -41,6 +46,9 @@ Route::middleware(['auth', 'can:administrar'])->prefix('admin')->name('admin.')-
 
     // Panel de pedidos: el admin no crea ni borra pedidos, solo los consulta y cambia su estado (update)
     Route::resource('pedidos', PedidoController::class)->only(['index', 'show', 'update']);
+
+    // Clientes con cuenta y su historial: solo consulta
+    Route::resource('clientes', ClienteController::class)->only(['index', 'show']);
 });
 
 require __DIR__.'/settings.php';

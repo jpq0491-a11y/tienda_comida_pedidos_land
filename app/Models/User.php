@@ -55,7 +55,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->rol === 'admin';
     }
 
-    // Para el futuro de cuentas de cliente; hoy los pedidos no tienen usuario
+    // Pedidos que hizo el cliente con su sesión iniciada (los de invitado tienen user_id null)
     public function pedidos(): HasMany
     {
         return $this->hasMany(Pedido::class);

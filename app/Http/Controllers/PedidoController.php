@@ -31,9 +31,9 @@ class PedidoController extends Controller
 
     public function show(Pedido $pedido)
     {
-        // load() trae la sucursal y los productos (con cantidad, precio y subtotal de la pivote)
-        // del pedido que ya se buscó por la ruta
-        $pedido->load(['sucursal', 'productos']);
+        // load() trae la sucursal, los productos (con cantidad, precio y subtotal de la pivote)
+        // y la cuenta del cliente (null si fue invitado) del pedido que ya se buscó por la ruta
+        $pedido->load(['sucursal', 'productos', 'user']);
 
         return view('admin.pedidos.detalle', compact('pedido'));
     }

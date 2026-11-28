@@ -48,17 +48,24 @@
 
     /* ---------- Borrador ---------- */
 
+    // De quién es el borrador: el id de la cuenta o "invitado" (data-cuenta del formulario).
+    // Cerrar sesión no borra el sessionStorage de la pestaña: sin esto, un invitado vería
+    // los datos de la cuenta que acaba de salir (o una cuenta vería los de otra).
+    const cuenta = formulario.dataset.cuenta;
+
     // Algunos navegadores bloquean sessionStorage (por ejemplo en modo privado estricto)
     function leerBorrador() {
         try {
-            return JSON.parse(sessionStorage.getItem(CLAVE)) || {};
+            const borrador = JSON.parse(sessionStorage.getItem(CLAVE)) || {};
+            // Borrador de otra persona: no se usa (y se sobrescribe en cuanto escriba algo)
+            return borrador.cuenta === cuenta ? borrador : {};
         } catch (error) {
             return {};
         }
     }
 
     function guardarBorrador() {
-        const borrador = { tipo_entrega: formulario.elements['tipo_entrega'].value };
+        const borrador = { cuenta: cuenta, tipo_entrega: formulario.elements['tipo_entrega'].value };
         CAMPOS.forEach(function (nombre) {
             borrador[nombre] = formulario.elements[nombre].value;
         });
@@ -236,19 +243,23 @@
 
     /* ---------- Al abrir la página ---------- */
 
-    // 1. Se llenan los campos con el borrador.
-    //    Si el campo ya trae valor (old() después de un error de validación), ese tiene prioridad.
+    // 1. Se llenan los campos con el borrador. Prioridades:
+    //    - old() después de un error de validación (data-con-errores): gana lo que regresó el servidor.
+    //    - Si no hubo error, el borrador gana sobre lo que el servidor sugiere al cliente con cuenta
+    //      (nombre, teléfono y domicilio de su último pedido): es lo último que escribió.
+    //    - Un campo vacío siempre se llena con el borrador.
     const borrador = leerBorrador();
+    const conErrores = 'conErrores' in formulario.dataset;
     CAMPOS.forEach(function (nombre) {
         const campo = formulario.elements[nombre];
-        if (campo.value === '' && borrador[nombre]) {
+        if (borrador[nombre] && (campo.value === '' || !conErrores)) {
             campo.value = borrador[nombre];
         }
     });
 
     // El radio siempre trae valor ("recoger" por defecto), así que se usa el borrador
     // solo si el servidor no regresó el formulario con errores
-    if (!('conErrores' in formulario.dataset) && borrador.tipo_entrega) {
+    if (!conErrores && borrador.tipo_entrega) {
         formulario.elements['tipo_entrega'].value = borrador.tipo_entrega;
     }
 
