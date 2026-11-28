@@ -132,8 +132,10 @@ class CheckoutController extends Controller
 
     /**
      * Manda el correo de pedido nuevo a todos los usuarios con rol admin.
-     * Si el correo falla, el pedido ya está guardado: se registra el error en el log
-     * (storage/logs/laravel.log) y el cliente sigue a su confirmación sin ver nada raro.
+     * PedidoNuevo va en cola (ShouldQueue): aquí solo se guarda el trabajo en la tabla jobs
+     * y el worker lo envía después (con reintentos si el servidor de correo falla).
+     * Si ni siquiera se puede guardar en la cola, el pedido ya está guardado: se registra el error
+     * en el log (storage/logs/laravel.log) y el cliente sigue a su confirmación sin ver nada raro.
      */
     private function avisarAdministradores(Pedido $pedido): void
     {
@@ -152,7 +154,10 @@ class CheckoutController extends Controller
 
     /**
      * Manda la confirmación al correo de la cuenta del cliente. El invitado no da correo, así que no recibe nada.
-     * Igual que con el admin: si el correo falla, el pedido ya está guardado y solo se registra el error.
+     * Igual que con el admin: va en cola, y si falla al guardarse solo se registra el error.
+     *
+     * later(): sale 5 segundos después del aviso al admin. Mailtrap gratis rechaza dos correos
+     * en el mismo segundo ("Too many emails per second"); con la espera no chocan.
      */
     private function confirmarAlCliente(Pedido $pedido): void
     {
@@ -161,7 +166,7 @@ class CheckoutController extends Controller
         }
 
         try {
-            Mail::to($pedido->user)->send(new PedidoConfirmado($pedido));
+            Mail::to($pedido->user)->later(now()->addSeconds(5), new PedidoConfirmado($pedido));
         } catch (Throwable $error) {
             report($error);
         }

@@ -131,7 +131,7 @@ test('si un producto se agotó mientras llenaba el formulario, vuelve al checkou
         ->assertSessionHasInput('nombre_cliente', 'Ana López')
         ->assertSessionHas('carrito', [$this->taco->id => 1]);
     expect(Pedido::count())->toBe(0);
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 /* ---------- Validación ---------- */
@@ -146,7 +146,7 @@ test('no se crea el pedido con datos inválidos', function (string $campo, mixed
     // Entonces: el carrito sigue igual para que lo intente de nuevo
     $respuesta->assertSessionHasErrors($campo)->assertSessionHas('carrito', [$this->taco->id => 1]);
     expect(Pedido::count())->toBe(0);
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 })->with([
     'sin nombre' => ['nombre_cliente', ''],
     'nombre muy largo' => ['nombre_cliente', str_repeat('a', 101)],
@@ -239,8 +239,8 @@ test('al crear un pedido se manda un correo a cada administrador', function () {
     $this->withSession(['carrito' => [$this->taco->id => 1]])->post(route('checkout.store'), $this->datos);
 
     // Entonces: un solo correo para los admins, con el pedido que se acaba de crear
-    Mail::assertSent(PedidoNuevo::class, 1);
-    Mail::assertSent(PedidoNuevo::class, fn (PedidoNuevo $correo) => $correo->hasTo($admin->email)
+    Mail::assertQueued(PedidoNuevo::class, 1);
+    Mail::assertQueued(PedidoNuevo::class, fn (PedidoNuevo $correo) => $correo->hasTo($admin->email)
         && $correo->hasTo($otroAdmin->email)
         && ! $correo->hasTo($usuarioNormal->email)
         && $correo->pedido->is(Pedido::sole()));
@@ -274,7 +274,7 @@ test('si no hay administradores el pedido se guarda sin mandar correo', function
 
     // Entonces
     $respuesta->assertRedirect(route('pedido.confirmacion', Pedido::sole()));
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 test('si el correo falla el pedido se guarda y el cliente llega a su confirmación', function () {

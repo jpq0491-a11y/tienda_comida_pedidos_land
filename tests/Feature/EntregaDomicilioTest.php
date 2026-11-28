@@ -159,7 +159,7 @@ test('no se crea el pedido a domicilio con datos inválidos', function (string $
     // Entonces: el carrito sigue igual para que lo intente de nuevo
     $respuesta->assertSessionHasErrors($campo)->assertSessionHas('carrito', [$this->taco->id => 1]);
     expect(Pedido::count())->toBe(0);
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 })->with([
     'sin forma de entrega' => ['tipo_entrega', ''],
     'forma de entrega inventada' => ['tipo_entrega', 'dron'],
@@ -216,7 +216,7 @@ test('no se entrega fuera del radio de la sucursal', function () {
         'latitud' => 'Tu ubicación está a 3.0 km y solo entregamos hasta 3 km. Puedes elegir recoger tu pedido en la sucursal.',
     ])->assertSessionHas('carrito', [$this->taco->id => 1]);
     expect(Pedido::count())->toBe(0);
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 test('se entrega hasta el borde del radio', function () {
@@ -298,7 +298,7 @@ test('el correo al administrador trae la dirección, la ubicación y el cambio',
     $this->post(route('checkout.store'), $this->datos);
 
     // Entonces: render() arma el HTML del correo para buscar texto en él
-    Mail::assertSent(PedidoNuevo::class, function (PedidoNuevo $correo) {
+    Mail::assertQueued(PedidoNuevo::class, function (PedidoNuevo $correo) {
         $html = $correo->render();
 
         return str_contains($html, 'Av. Juárez 120 int. 4, col. Centro')
