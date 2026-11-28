@@ -4,9 +4,12 @@
             <h1 class="fw-bolder mb-4"><i class="bi bi-bag-check text-tienda"></i> Confirmar pedido</h1>
 
             {{-- data-total: el JS lo usa para calcular el cambio en vivo (el servidor lo vuelve a validar).
+                 data-cuenta: de quién es el borrador del JS (id de la cuenta o "invitado"), para no mostrarle
+                 a una persona lo que escribió otra en la misma pestaña.
                  data-con-errores: si el servidor regresó el formulario, el JS no pisa lo que eligió --}}
             <form id="formulario-checkout" action="{{ route('checkout.store') }}" method="POST"
-                data-total="{{ $total }}" @if (session()->hasOldInput()) data-con-errores @endif>
+                data-total="{{ $total }}" data-cuenta="{{ auth()->id() ?? 'invitado' }}"
+                @if (session()->hasOldInput()) data-con-errores @endif>
                 @csrf
                 <div class="row g-4">
                     {{-- Datos del cliente --}}
@@ -86,12 +89,19 @@
 
                             {{-- Solo con domicilio; el JS lo muestra u oculta según la opción elegida --}}
                             <div id="datos-domicilio" @class(['d-none' => ! $esDomicilio])>
+                                {{-- Cliente con cuenta: el domicilio viene de su último pedido a domicilio --}}
+                                @if ($domicilioSugerido)
+                                    <p class="small text-muted mb-3">
+                                        <i class="bi bi-house-check"></i>
+                                        Usamos el domicilio de tu último pedido. Revísalo o cámbialo si hoy es otro.
+                                    </p>
+                                @endif
                                 {{-- data-requerido: el JS les pone required solo cuando se elige domicilio --}}
                                 <div class="row g-3 mb-3">
                                     <div class="col-12">
                                         <label for="calle" class="form-label">Calle</label>
                                         <input type="text" class="form-control @error('calle') is-invalid @enderror"
-                                            id="calle" name="calle" value="{{ old('calle') }}" maxlength="150"
+                                            id="calle" name="calle" value="{{ old('calle', $domicilioSugerido?->calle) }}" maxlength="150"
                                             autocomplete="address-line1" data-requerido @required($esDomicilio)>
                                         @error('calle')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -101,7 +111,7 @@
                                     <div class="col-6">
                                         <label for="numero_exterior" class="form-label">Número exterior</label>
                                         <input type="text" class="form-control @error('numero_exterior') is-invalid @enderror"
-                                            id="numero_exterior" name="numero_exterior" value="{{ old('numero_exterior') }}"
+                                            id="numero_exterior" name="numero_exterior" value="{{ old('numero_exterior', $domicilioSugerido?->numero_exterior) }}"
                                             maxlength="20" placeholder="120 o S/N" data-requerido @required($esDomicilio)>
                                         @error('numero_exterior')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -111,7 +121,7 @@
                                     <div class="col-6">
                                         <label for="numero_interior" class="form-label">Número interior <span class="text-body-secondary">(opcional)</span></label>
                                         <input type="text" class="form-control @error('numero_interior') is-invalid @enderror"
-                                            id="numero_interior" name="numero_interior" value="{{ old('numero_interior') }}"
+                                            id="numero_interior" name="numero_interior" value="{{ old('numero_interior', $domicilioSugerido?->numero_interior) }}"
                                             maxlength="20" placeholder="Depto. 4">
                                         @error('numero_interior')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -121,7 +131,7 @@
                                     <div class="col-12">
                                         <label for="colonia" class="form-label">Colonia</label>
                                         <input type="text" class="form-control @error('colonia') is-invalid @enderror"
-                                            id="colonia" name="colonia" value="{{ old('colonia') }}" maxlength="100"
+                                            id="colonia" name="colonia" value="{{ old('colonia', $domicilioSugerido?->colonia) }}" maxlength="100"
                                             data-requerido @required($esDomicilio)>
                                         @error('colonia')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -131,7 +141,7 @@
                                     <div class="col-12">
                                         <label for="referencia" class="form-label">Referencia <span class="text-body-secondary">(opcional)</span></label>
                                         <input type="text" class="form-control @error('referencia') is-invalid @enderror"
-                                            id="referencia" name="referencia" value="{{ old('referencia') }}" maxlength="255"
+                                            id="referencia" name="referencia" value="{{ old('referencia', $domicilioSugerido?->referencia) }}" maxlength="255"
                                             placeholder="Por ejemplo: entre Hidalgo y Morelos, portón verde">
                                         @error('referencia')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -152,8 +162,8 @@
                                             data-latitud="{{ $sucursal->latitud }}" data-longitud="{{ $sucursal->longitud }}"
                                             data-sucursal="{{ $sucursal->nombre }}" data-radio-km="{{ $sucursal->radio_entrega_km }}"></div>
                                     @endif
-                                    <input type="hidden" id="latitud" name="latitud" value="{{ old('latitud') }}">
-                                    <input type="hidden" id="longitud" name="longitud" value="{{ old('longitud') }}">
+                                    <input type="hidden" id="latitud" name="latitud" value="{{ old('latitud', $domicilioSugerido?->latitud) }}">
+                                    <input type="hidden" id="longitud" name="longitud" value="{{ old('longitud', $domicilioSugerido?->longitud) }}">
                                     <div class="form-text">
                                         Haz clic en el mapa donde entregamos (puedes arrastrar el marcador para ajustarlo).
                                         @if ($sucursal)

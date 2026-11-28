@@ -32,11 +32,13 @@ class CheckoutController extends Controller
                 ->with('error', 'Tu carrito está vacío. Agrega platillos antes de hacer tu pedido.');
         }
 
-        // Cliente con cuenta: el nombre sale de su cuenta y el teléfono de su último pedido
-        // (users no tiene teléfono). El invitado ve los campos vacíos, como siempre.
+        // Cliente con cuenta: el nombre sale de su cuenta, el teléfono de su último pedido
+        // (users no tiene teléfono) y el domicilio de su último pedido a domicilio.
+        // El invitado ve los campos vacíos, como siempre.
         // El operador ?-> devuelve null si no hay sesión o si todavía no tiene pedidos.
         $usuario = $request->user();
         $ultimoPedido = $usuario?->pedidos()->latest('id')->first();
+        $ultimoDomicilio = $usuario?->pedidos()->where('tipo_entrega', 'domicilio')->latest('id')->first();
 
         return view('tienda.checkout', [
             'lineas' => $lineas,
@@ -44,6 +46,7 @@ class CheckoutController extends Controller
             'sucursal' => Sucursal::first(),
             'nombreSugerido' => $usuario?->name,
             'telefonoSugerido' => $ultimoPedido?->telefono,
+            'domicilioSugerido' => $ultimoDomicilio,
         ]);
     }
 
