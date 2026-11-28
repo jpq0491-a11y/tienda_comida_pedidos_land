@@ -3,6 +3,7 @@
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MisPedidosController;
@@ -45,6 +46,9 @@ Route::middleware(['auth', 'can:administrar'])->prefix('admin')->name('admin.')-
 
     // Panel de pedidos: el admin no crea ni borra pedidos, solo los consulta y cambia su estado (update)
     Route::resource('pedidos', PedidoController::class)->only(['index', 'show', 'update']);
+
+    // Clientes con cuenta y su historial: solo consulta
+    Route::resource('clientes', ClienteController::class)->only(['index', 'show']);
 });
 
 require __DIR__.'/settings.php';

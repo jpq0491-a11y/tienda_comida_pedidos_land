@@ -46,6 +46,20 @@
                         <dt class="col-sm-4">Cliente</dt>
                         <dd class="col-sm-8">{{ $pedido->nombre_cliente }}</dd>
 
+                        {{-- Si lo hizo con su cuenta, enlace a su historial; si no, compró como invitado --}}
+                        <dt class="col-sm-4">Cuenta</dt>
+                        <dd class="col-sm-8">
+                            @if ($pedido->user?->rol === 'cliente')
+                                <a href="{{ route('admin.clientes.show', $pedido->user) }}">
+                                    <i class="bi bi-person-badge"></i> {{ $pedido->user->email }}
+                                </a>
+                            @elseif ($pedido->user)
+                                {{ $pedido->user->email }}
+                            @else
+                                <span class="text-muted">Invitado (sin cuenta)</span>
+                            @endif
+                        </dd>
+
                         {{-- El teléfono solo se ve en el panel (en la confirmación pública no aparece) --}}
                         <dt class="col-sm-4">Teléfono</dt>
                         <dd class="col-sm-8">
