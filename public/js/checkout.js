@@ -4,7 +4,8 @@
  *    si sale a modificar el carrito y regresa.
  *    - sessionStorage se borra al cerrar la pestaña (no deja datos en computadoras compartidas).
  *    - Nada se manda al servidor hasta que el cliente confirma el pedido.
- * 2. Muestra la dirección, el mapa y "¿con cuánto pagas?" solo si elige entrega a domicilio.
+ * 2. Muestra la dirección y el mapa solo si elige entrega a domicilio, y "¿con cuánto pagas?"
+ *    solo si además paga en efectivo (con Mercado Pago no hay cambio que llevar).
  * 3. Calcula el flete según la distancia, el total con flete y el cambio en vivo.
  *    Es solo un aviso: el servidor vuelve a calcular el flete y a validar la cantidad.
  * 4. Mapa (Leaflet + OpenStreetMap): el cliente marca su casa con un clic o con
@@ -29,7 +30,9 @@
     // Calle, número exterior y colonia: obligatorios solo con domicilio
     const camposRequeridos = datosDomicilio.querySelectorAll('[data-requerido]');
     const pagaCon = formulario.elements['paga_con'];
+    const datosPagaCon = document.getElementById('datos-paga-con');
     const cambio = document.getElementById('cambio');
+    const botonConfirmar = document.getElementById('boton-confirmar');
 
     const contenedorMapa = document.getElementById('mapa-entrega');
     const latitud = formulario.elements['latitud'];
@@ -74,7 +77,11 @@
     }
 
     function guardarBorrador() {
-        const borrador = { cuenta: cuenta, tipo_entrega: formulario.elements['tipo_entrega'].value };
+        const borrador = {
+            cuenta: cuenta,
+            tipo_entrega: formulario.elements['tipo_entrega'].value,
+            metodo_pago: formulario.elements['metodo_pago'].value,
+        };
         CAMPOS.forEach(function (nombre) {
             borrador[nombre] = formulario.elements[nombre].value;
         });
@@ -101,13 +108,31 @@
 
         if (domicilio) {
             crearMapa();
-        } else {
-            // En planta no se pregunta con cuánto paga: se vacía para que no se mande
+        }
+
+        mostrarFormaDePago();
+        mostrarTotal();
+    }
+
+    /* ---------- Forma de pago ---------- */
+
+    function esMercadoPago() {
+        return formulario.elements['metodo_pago'].value === 'mercado_pago';
+    }
+
+    function mostrarFormaDePago() {
+        // "¿Con cuánto pagas?" solo a domicilio y en efectivo
+        const preguntarPagaCon = esDomicilio() && !esMercadoPago();
+        datosPagaCon.classList.toggle('d-none', !preguntarPagaCon);
+        if (!preguntarPagaCon) {
+            // Si no se pregunta, se vacía para que no se mande
             pagaCon.value = '';
             calcularCambio();
         }
 
-        mostrarTotal();
+        botonConfirmar.textContent = esMercadoPago()
+            ? botonConfirmar.dataset.textoMercadoPago
+            : botonConfirmar.dataset.textoEfectivo;
     }
 
     /* ---------- Flete y total ---------- */
@@ -295,10 +320,13 @@
         }
     });
 
-    // El radio siempre trae valor ("recoger" por defecto), así que se usa el borrador
+    // Los radios siempre traen valor ("recoger" y "efectivo" por defecto), así que se usa el borrador
     // solo si el servidor no regresó el formulario con errores
     if (!conErrores && borrador.tipo_entrega) {
         formulario.elements['tipo_entrega'].value = borrador.tipo_entrega;
+    }
+    if (!conErrores && borrador.metodo_pago) {
+        formulario.elements['metodo_pago'].value = borrador.metodo_pago;
     }
 
     mostrarDatosDomicilio();
@@ -308,6 +336,10 @@
     formulario.addEventListener('change', function (evento) {
         if (evento.target.name === 'tipo_entrega') {
             mostrarDatosDomicilio();
+            guardarBorrador();
+        }
+        if (evento.target.name === 'metodo_pago') {
+            mostrarFormaDePago();
             guardarBorrador();
         }
     });

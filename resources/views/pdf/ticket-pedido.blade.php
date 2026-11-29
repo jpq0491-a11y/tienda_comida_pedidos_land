@@ -44,17 +44,28 @@
             <tr>
                 <td>Pago</td>
                 <td>
-                    Efectivo al recibir,
-                    @if ($pedido->cambio !== null)
+                    @if ($pedido->metodo_pago === 'mercado_pago')
+                        Mercado Pago, {{ $pedido->pagado_at ? 'pagado el '.$pedido->pagado_at->format('d/m/Y') : 'pago pendiente' }}
+                    @elseif ($pedido->cambio !== null)
+                        Efectivo al recibir,
                         paga con ${{ number_format($pedido->paga_con, 2) }} (cambio: ${{ number_format($pedido->cambio, 2) }})
                     @else
-                        con el monto exacto
+                        Efectivo al recibir, con el monto exacto
                     @endif
                 </td>
             </tr>
         @else
             <tr><td>Entrega</td><td>Recoger en planta</td></tr>
-            <tr><td>Pago</td><td>Efectivo al recoger</td></tr>
+            <tr>
+                <td>Pago</td>
+                <td>
+                    @if ($pedido->metodo_pago === 'mercado_pago')
+                        Mercado Pago, {{ $pedido->pagado_at ? 'pagado el '.$pedido->pagado_at->format('d/m/Y') : 'pago pendiente' }}
+                    @else
+                        Efectivo al recoger
+                    @endif
+                </td>
+            </tr>
         @endif
         @if ($pedido->notas)
             <tr><td>Notas</td><td>{{ $pedido->notas }}</td></tr>

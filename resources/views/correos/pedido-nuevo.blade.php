@@ -14,10 +14,14 @@
 @endif
 **Ubicación:** [Ver en Google Maps](https://www.google.com/maps/search/?api=1&query={{ $pedido->latitud }},{{ $pedido->longitud }})
 ({{ number_format($pedido->distancia_km, 1) }} km en línea recta desde la planta)<br>
+@if ($pedido->metodo_pago === 'mercado_pago')
+**Pago:** Pagado con Mercado Pago (pago n.º {{ $pedido->pago_id }})
+@else
 **Pago:** Efectivo, {{ $pedido->cambio !== null ? 'paga con $'.number_format($pedido->paga_con, 2).' (llevar $'.number_format($pedido->cambio, 2).' de cambio)' : 'con el monto exacto' }}
+@endif
 @else
 **Entrega:** Recoger en {{ $pedido->sucursal->nombre }}<br>
-**Pago:** Efectivo
+**Pago:** {{ $pedido->metodo_pago === 'mercado_pago' ? 'Pagado con Mercado Pago (pago n.º '.$pedido->pago_id.')' : 'Efectivo' }}
 @endif
 
 {{-- Las tablas Markdown no deben llevar sangría o se muestran como texto --}}

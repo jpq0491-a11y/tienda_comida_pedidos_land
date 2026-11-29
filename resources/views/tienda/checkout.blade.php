@@ -53,7 +53,7 @@
                                 <label for="notas" class="form-label">Notas <span class="text-body-secondary">(opcional)</span></label>
                                 <textarea class="form-control @error('notas') is-invalid @enderror" id="notas" name="notas"
                                     rows="3" maxlength="500"
-                                    placeholder="Por ejemplo: sin cebolla, salsa aparte...">{{ old('notas') }}</textarea>
+                                    placeholder="Por ejemplo: llamar antes de llegar, descargar junto a la barda...">{{ old('notas') }}</textarea>
                                 @error('notas')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -189,28 +189,50 @@
                                         <div class="small text-danger mt-1">{{ $errors->first('latitud') ?: $errors->first('longitud') }}</div>
                                     @endif
                                 </div>
-
-                                <div class="mb-3">
-                                    <label for="paga_con" class="form-label">¿Con cuánto pagas? <span class="text-body-secondary">(opcional)</span></label>
-                                    <div class="input-group has-validation">
-                                        <span class="input-group-text">$</span>
-                                        <input type="number" class="form-control @error('paga_con') is-invalid @enderror"
-                                            id="paga_con" name="paga_con" value="{{ old('paga_con') }}"
-                                            min="{{ $total }}" max="99999" step="0.01" inputmode="decimal"
-                                            aria-describedby="ayuda-paga-con cambio">
-                                        @error('paga_con')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                    <div id="ayuda-paga-con" class="form-text">Para llevarte tu cambio. Déjalo vacío si pagas con el monto exacto.</div>
-                                    <p id="cambio" class="small fw-semibold mt-1 mb-0" aria-live="polite"></p>
-                                </div>
                             </div>
 
-                            <p class="mb-0">
-                                <i class="bi bi-cash-coin text-tienda me-1"></i>
-                                <strong>Pago en efectivo</strong> al recibir tu pedido.
-                            </p>
+                            @php($esMercadoPago = old('metodo_pago') === 'mercado_pago')
+                            <fieldset class="mb-0">
+                                <legend class="form-label fs-6">¿Cómo quieres pagar?</legend>
+                                <div class="form-check">
+                                    <input class="form-check-input @error('metodo_pago') is-invalid @enderror" type="radio"
+                                        name="metodo_pago" id="pago-efectivo" value="efectivo" @checked(! $esMercadoPago)>
+                                    <label class="form-check-label" for="pago-efectivo">
+                                        <i class="bi bi-cash-coin text-tienda me-1"></i><strong>Efectivo</strong>
+                                        <br><span class="text-body-secondary small">Al recoger en la planta o al recibir en tu obra.</span>
+                                    </label>
+                                </div>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input @error('metodo_pago') is-invalid @enderror" type="radio"
+                                        name="metodo_pago" id="pago-mercado-pago" value="mercado_pago" @checked($esMercadoPago)>
+                                    <label class="form-check-label" for="pago-mercado-pago">
+                                        <i class="bi bi-credit-card text-tienda me-1"></i><strong>Mercado Pago</strong>
+                                        <br><span class="text-body-secondary small">
+                                            Tarjeta de crédito o débito, o saldo de Mercado Pago. Pagas ahora, en la página segura de Mercado Pago.
+                                        </span>
+                                    </label>
+                                    @error('metodo_pago')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </fieldset>
+
+                            {{-- Solo a domicilio y en efectivo; el JS lo muestra u oculta --}}
+                            <div id="datos-paga-con" @class(['mt-3', 'd-none' => ! $esDomicilio || $esMercadoPago])>
+                                <label for="paga_con" class="form-label">¿Con cuánto pagas? <span class="text-body-secondary">(opcional)</span></label>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control @error('paga_con') is-invalid @enderror"
+                                        id="paga_con" name="paga_con" value="{{ old('paga_con') }}"
+                                        min="{{ $total }}" max="99999" step="0.01" inputmode="decimal"
+                                        aria-describedby="ayuda-paga-con cambio">
+                                    @error('paga_con')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div id="ayuda-paga-con" class="form-text">Para llevarte tu cambio. Déjalo vacío si pagas con el monto exacto.</div>
+                                <p id="cambio" class="small fw-semibold mt-1 mb-0" aria-live="polite"></p>
+                            </div>
                         </div>
                     </div>
 
@@ -236,7 +258,11 @@
                                 <span id="total-texto" class="precio">${{ number_format($total, 2) }}</span>
                             </div>
 
-                            <button type="submit" class="btn btn-tienda w-100 mb-2">Confirmar pedido</button>
+                            {{-- El JS cambia el texto según la forma de pago (data-texto-*) --}}
+                            <button type="submit" id="boton-confirmar" class="btn btn-tienda w-100 mb-2"
+                                data-texto-efectivo="Confirmar pedido" data-texto-mercado-pago="Continuar al pago">
+                                {{ $esMercadoPago ? 'Continuar al pago' : 'Confirmar pedido' }}
+                            </button>
                             <a class="btn btn-outline-tienda w-100" href="{{ route('carrito.index') }}">Modificar carrito</a>
                         </div>
                     </div>

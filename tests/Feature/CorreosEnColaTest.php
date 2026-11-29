@@ -37,7 +37,9 @@ beforeEach(function () {
         ]);
 });
 
-// Los trabajos de la tabla jobs con su payload ya decodificado
+// Los trabajos de la tabla jobs con su payload ya decodificado.
+// Justificación del Query Builder: jobs es una tabla interna de Laravel (la crea la migración
+// de la cola) y no tiene modelo Eloquent. Solo se lee en esta prueba; la app nunca la consulta.
 function trabajosEnCola(): Collection
 {
     return DB::table('jobs')->orderBy('id')->get()
