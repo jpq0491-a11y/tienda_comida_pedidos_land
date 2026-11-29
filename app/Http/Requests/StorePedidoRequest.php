@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Sucursal;
 use App\Services\CalculadoraDistancia;
+use App\Services\CalculadoraFlete;
 use App\Services\Carrito;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -14,7 +15,7 @@ use Illuminate\Validation\Validator;
  */
 class StorePedidoRequest extends FormRequest
 {
-    // Total del carrito; se guarda aquí para no consultarlo dos veces (en rules y en messages)
+    // Total del carrito (sin flete); se guarda aquí para no consultarlo dos veces
     private ?float $total = null;
 
     /**
@@ -41,8 +42,9 @@ class StorePedidoRequest extends FormRequest
             // Vienen de inputs hidden que llena el mapa
             'latitud' => ['exclude_unless:tipo_entrega,domicilio', 'required', 'numeric', 'between:-90,90'],
             'longitud' => ['exclude_unless:tipo_entrega,domicilio', 'required', 'numeric', 'between:-180,180'],
-            // Opcional: vacío quiere decir que paga con el monto exacto
-            'paga_con' => ['exclude_unless:tipo_entrega,domicilio', 'nullable', 'numeric', 'decimal:0,2', 'min:'.$this->total(), 'max:99999'],
+            // Opcional: vacío quiere decir que paga con el monto exacto.
+            // Que alcance para productos + flete se revisa en after(): el flete depende de la ubicación
+            'paga_con' => ['exclude_unless:tipo_entrega,domicilio', 'nullable', 'numeric', 'decimal:0,2', 'max:99999'],
             'notas' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -54,7 +56,7 @@ class StorePedidoRequest extends FormRequest
             'nombre_cliente.max' => 'El nombre no puede tener más de 100 caracteres.',
             'telefono.required' => 'Escribe tu teléfono.',
             'telefono.digits' => 'El teléfono debe tener exactamente 10 dígitos, sin espacios ni guiones.',
-            'tipo_entrega.required' => 'Elige si recoges en sucursal o te lo llevamos a domicilio.',
+            'tipo_entrega.required' => 'Elige si recoges en planta o te lo llevamos a tu obra.',
             'tipo_entrega.in' => 'Elige una forma de entrega válida.',
             'calle.required' => 'Escribe la calle.',
             'calle.max' => 'La calle no puede tener más de 150 caracteres.',
@@ -73,25 +75,35 @@ class StorePedidoRequest extends FormRequest
             'longitud.between' => 'La ubicación del mapa no es válida. Vuelve a marcarla.',
             'paga_con.numeric' => 'Escribe una cantidad válida, por ejemplo 200.',
             'paga_con.decimal' => 'La cantidad puede tener máximo 2 decimales.',
-            'paga_con.min' => 'Debes pagar con al menos el total del pedido ($'.number_format($this->total(), 2).').',
             'paga_con.max' => 'La cantidad no puede ser mayor a $99,999.',
             'notas.max' => 'Las notas no pueden tener más de 500 caracteres.',
         ];
     }
 
     /**
-     * Revisiones que se hacen después de las reglas de arriba.
-     * Aquí: que la ubicación del mapa esté dentro del radio de entrega de la sucursal
-     * (radio_entrega_km, hoy 3 km).
-     * Se calcula en el servidor: el aviso del JS se puede saltar.
+     * Revisiones que se hacen después de las reglas de arriba, solo con entrega a domicilio:
+     * 1. Pedido mínimo (config tienda.minimo_domicilio).
+     * 2. Que la ubicación del mapa esté dentro del radio de entrega de la planta (radio_entrega_km).
+     * 3. Que "¿con cuánto pagas?" alcance para los productos + el flete de esa distancia.
+     * Se calcula en el servidor: los avisos del JS se pueden saltar.
      */
     public function after(): array
     {
         return [
             function (Validator $validator) {
-                // Solo con domicilio y si las coordenadas pasaron sus reglas (si no, ya hay un error)
-                if ($this->input('tipo_entrega') !== 'domicilio'
-                    || $validator->errors()->hasAny(['latitud', 'longitud'])) {
+                if ($this->input('tipo_entrega') !== 'domicilio') {
+                    return;
+                }
+
+                $minimo = config('tienda.minimo_domicilio');
+                if ($this->total() < $minimo) {
+                    $validator->errors()->add('tipo_entrega', 'La entrega en obra es para pedidos desde $'
+                        .number_format($minimo, 2).' (el tuyo es de $'.number_format($this->total(), 2)
+                        .'). Agrega más material o recoge en planta.');
+                }
+
+                // Si las coordenadas no pasaron sus reglas, ya hay un error y no se puede medir la distancia
+                if ($validator->errors()->hasAny(['latitud', 'longitud'])) {
                     return;
                 }
 
@@ -102,8 +114,17 @@ class StorePedidoRequest extends FormRequest
 
                 if ($kilometros > $sucursal->radio_entrega_km) {
                     $validator->errors()->add('latitud', 'Tu ubicación está a '.number_format($kilometros, 1)
-                        .' km y solo entregamos hasta '.$sucursal->radio_entrega_km
-                        .' km. Puedes elegir recoger tu pedido en la sucursal.');
+                        .' km y solo entregamos hasta '.(float) $sucursal->radio_entrega_km
+                        .' km. Puedes elegir recoger tu pedido en la planta.');
+
+                    return;
+                }
+
+                $totalConFlete = $this->total() + app(CalculadoraFlete::class)->costo($kilometros);
+                if (filled($this->input('paga_con')) && ! $validator->errors()->has('paga_con')
+                    && (float) $this->input('paga_con') < $totalConFlete) {
+                    $validator->errors()->add('paga_con', 'Debes pagar con al menos el total con flete ($'
+                        .number_format($totalConFlete, 2).').');
                 }
             },
         ];

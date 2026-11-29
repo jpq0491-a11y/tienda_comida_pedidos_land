@@ -40,6 +40,7 @@ class Pedido extends Model
         'distancia_km',
         'metodo_pago',
         'paga_con',
+        'costo_envio',
         'total',
         'estado',
         'notas',
@@ -52,8 +53,18 @@ class Pedido extends Model
             'longitud' => 'float',
             'distancia_km' => 'float',
             'paga_con' => 'decimal:2',
+            'costo_envio' => 'decimal:2',
             'total' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Lo que suman los productos, sin el flete: $pedido->subtotal_productos.
+     * total ya incluye el flete (costo_envio).
+     */
+    protected function subtotalProductos(): Attribute
+    {
+        return Attribute::get(fn () => round($this->total - $this->costo_envio, 2));
     }
 
     /**

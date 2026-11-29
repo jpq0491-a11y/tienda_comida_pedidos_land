@@ -7,7 +7,7 @@
                 <div class="text-center bg-white rounded-3 p-5">
                     <i class="bi bi-cart-x display-4 text-tienda"></i>
                     <p class="lead mt-3">Tu carrito está vacío.</p>
-                    <a class="btn btn-tienda" href="{{ route('menu') }}">Ver menú</a>
+                    <a class="btn btn-tienda" href="{{ route('catalogo') }}">Ver catálogo</a>
                 </div>
             @else
                 <div class="row g-4">
@@ -28,7 +28,10 @@
                                     @foreach ($lineas as $linea)
                                         <tr>
                                             <td class="fw-bold">{{ $linea['producto']->nombre }}</td>
-                                            <td class="text-end">${{ number_format($linea['producto']->precio, 2) }}</td>
+                                            <td class="text-end">
+                                                ${{ number_format($linea['producto']->precio, 2) }}
+                                                <span class="text-body-secondary small">/ {{ $linea['producto']->unidad_texto }}</span>
+                                            </td>
                                             <td class="text-center">
                                                 {{-- Cambiar cantidad: PATCH porque solo modifica un dato --}}
                                                 <form action="{{ route('carrito.actualizar', $linea['producto']) }}" method="POST"
@@ -38,7 +41,7 @@
                                                     <label class="visually-hidden" for="cantidad-{{ $linea['producto']->id }}">
                                                         Cantidad de {{ $linea['producto']->nombre }}
                                                     </label>
-                                                    <input type="number" class="form-control form-control-sm text-center" style="width: 4.5rem;"
+                                                    <input type="number" class="form-control form-control-sm text-center" style="width: 6rem;"
                                                         id="cantidad-{{ $linea['producto']->id }}" name="cantidad"
                                                         value="{{ $linea['cantidad'] }}"
                                                         min="1" max="{{ config('tienda.maximo_por_producto') }}" required>
@@ -75,7 +78,7 @@
                                 <span class="precio">${{ number_format($total, 2) }}</span>
                             </div>
                             <a class="btn btn-tienda w-100 mb-2" href="{{ route('checkout.create') }}">Continuar con el pedido</a>
-                            <a class="btn btn-outline-tienda w-100" href="{{ route('menu') }}">Seguir comprando</a>
+                            <a class="btn btn-outline-tienda w-100" href="{{ route('catalogo') }}">Seguir comprando</a>
                         </div>
                     </div>
                 </div>

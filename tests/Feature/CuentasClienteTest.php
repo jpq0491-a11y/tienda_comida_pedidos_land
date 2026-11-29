@@ -101,7 +101,7 @@ test('el cliente ve su nombre, mis pedidos y cerrar sesión en la navbar', funct
     $cliente = User::factory()->create(['name' => 'Ana López']);
 
     // Cuando
-    $respuesta = $this->actingAs($cliente)->get(route('menu'));
+    $respuesta = $this->actingAs($cliente)->get(route('catalogo'));
 
     // Entonces
     $respuesta->assertOk()
@@ -224,8 +224,8 @@ test('el cliente con cuenta recibe su confirmación y el admin su aviso', functi
         ->post(route('checkout.store'), $this->datos);
 
     // Entonces: cada quien recibe el suyo
-    Mail::assertSent(PedidoConfirmado::class, fn ($correo) => $correo->hasTo('ana@example.com') && ! $correo->hasTo('admin@tienda.test'));
-    Mail::assertSent(PedidoNuevo::class, fn ($correo) => $correo->hasTo('admin@tienda.test') && ! $correo->hasTo('ana@example.com'));
+    Mail::assertQueued(PedidoConfirmado::class, fn ($correo) => $correo->hasTo('ana@example.com') && ! $correo->hasTo('admin@tienda.test'));
+    Mail::assertQueued(PedidoNuevo::class, fn ($correo) => $correo->hasTo('admin@tienda.test') && ! $correo->hasTo('ana@example.com'));
 });
 
 test('el invitado no recibe confirmación porque no da correo', function () {
@@ -237,8 +237,8 @@ test('el invitado no recibe confirmación porque no da correo', function () {
         ->post(route('checkout.store'), $this->datos);
 
     // Entonces
-    Mail::assertNotSent(PedidoConfirmado::class);
-    Mail::assertSent(PedidoNuevo::class);
+    Mail::assertNotQueued(PedidoConfirmado::class);
+    Mail::assertQueued(PedidoNuevo::class);
 });
 
 test('el correo de confirmación muestra el pedido y enlaza a mis pedidos', function () {

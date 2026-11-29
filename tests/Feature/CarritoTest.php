@@ -57,11 +57,11 @@ test('el carrito quita los productos que se agotaron o se borraron', function ()
 
 test('un invitado agrega un producto y regresa a la página donde estaba', function () {
     // Cuando
-    $respuesta = $this->from(route('menu'))
+    $respuesta = $this->from(route('catalogo'))
         ->post(route('carrito.agregar', $this->taco), ['cantidad' => 2]);
 
     // Entonces
-    $respuesta->assertRedirect(route('menu'))
+    $respuesta->assertRedirect(route('catalogo'))
         ->assertSessionHas('exito')
         ->assertSessionHas('carrito', [$this->taco->id => 2]);
 });
@@ -89,15 +89,15 @@ test('no se puede agregar un producto agotado', function () {
 });
 
 test('no se puede pasar del máximo de piezas por producto', function () {
-    // Dado: ya tiene 18 y el máximo es 20
-    $this->withSession(['carrito' => [$this->taco->id => 18]]);
+    // Dado: ya tiene 4998 y el máximo es 5000
+    $this->withSession(['carrito' => [$this->taco->id => 4998]]);
 
     // Cuando
     $respuesta = $this->post(route('carrito.agregar', $this->taco), ['cantidad' => 3]);
 
     // Entonces: no cambia nada
     $respuesta->assertSessionHas('error')
-        ->assertSessionHas('carrito', [$this->taco->id => 18]);
+        ->assertSessionHas('carrito', [$this->taco->id => 4998]);
 });
 
 test('no se agrega con una cantidad inválida', function ($cantidad) {
@@ -112,12 +112,12 @@ test('no se agrega con una cantidad inválida', function ($cantidad) {
     'negativa' => [-1],
     'texto' => ['abc'],
     'decimal' => [1.5],
-    'mayor al máximo' => [21],
+    'mayor al máximo' => [5001],
 ]);
 
 test('el error de validación se muestra en la página', function () {
     // Cuando
-    $respuesta = $this->from(route('menu'))->followingRedirects()
+    $respuesta = $this->from(route('catalogo'))->followingRedirects()
         ->post(route('carrito.agregar', $this->taco), ['cantidad' => 0]);
 
     // Entonces
@@ -137,7 +137,7 @@ test('el botón de agregar solo aparece en productos disponibles', function () {
     $agotado = Producto::factory()->create(['disponible' => false]);
 
     // Cuando
-    $respuesta = $this->get(route('menu'));
+    $respuesta = $this->get(route('catalogo'));
 
     // Entonces
     $respuesta->assertOk()
@@ -165,7 +165,7 @@ test('no se actualiza con una cantidad inválida', function () {
     $this->withSession(['carrito' => [$this->taco->id => 2]]);
 
     // Cuando
-    $respuesta = $this->patch(route('carrito.actualizar', $this->taco), ['cantidad' => 99]);
+    $respuesta = $this->patch(route('carrito.actualizar', $this->taco), ['cantidad' => 5001]);
 
     // Entonces
     $respuesta->assertSessionHasErrors('cantidad')
@@ -201,7 +201,7 @@ test('un invitado quita un producto y los demás se quedan', function () {
 /* ---------- Contador de la navbar ---------- */
 
 test('el contador no aparece con el carrito vacío', function () {
-    $this->get(route('menu'))->assertOk()->assertDontSee('productos en el carrito');
+    $this->get(route('catalogo'))->assertOk()->assertDontSee('productos en el carrito');
 });
 
 test('el contador suma las piezas de todos los productos', function () {
@@ -221,11 +221,11 @@ test('el contador se actualiza al agregar y al quitar', function () {
     $this->post(route('carrito.agregar', $this->taco), ['cantidad' => 4]);
 
     // Entonces
-    $this->get(route('menu'))->assertSeeInOrder(['Carrito', '4', 'productos en el carrito']);
+    $this->get(route('catalogo'))->assertSeeInOrder(['Carrito', '4', 'productos en el carrito']);
 
     // Cuando quita
     $this->delete(route('carrito.quitar', $this->taco));
 
     // Entonces
-    $this->get(route('menu'))->assertDontSee('productos en el carrito');
+    $this->get(route('catalogo'))->assertDontSee('productos en el carrito');
 });

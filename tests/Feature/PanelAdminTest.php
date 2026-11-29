@@ -72,7 +72,7 @@ test('el admin sí entra a las páginas del panel', function (string $ruta, ?str
     'productos: editar' => ['admin.productos.edit', 'producto'],
 ]);
 
-test('un invitado o un usuario normal no pueden cambiar datos del menú', function () {
+test('un invitado o un usuario normal no pueden cambiar datos del catálogo', function () {
     // Dado
     $usuario = User::factory()->create();
 

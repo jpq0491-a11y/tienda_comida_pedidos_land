@@ -17,6 +17,10 @@ beforeEach(function () {
     // Mail::fake(): ningún correo sale de verdad, solo se registra para revisarlo
     Mail::fake();
 
+    // Estas pruebas revisan dirección, mapa, radio y cambio. El pedido mínimo y el flete
+    // se apagan aquí y se prueban aparte en FleteTest
+    config(['tienda.minimo_domicilio' => 0, 'tienda.flete' => [['hasta_km' => 999, 'costo' => 0]]]);
+
     // La sucursal en Ayotlán, Jalisco, con entrega hasta 3 km
     $this->sucursal = Sucursal::factory()->create([
         'nombre' => 'Sucursal Centro',
@@ -53,7 +57,7 @@ test('el checkout muestra la entrega a domicilio y el mapa con la zona de entreg
     $respuesta->assertOk()
         ->assertSee('Entrega a domicilio')
         ->assertSee('¿Con cuánto pagas?')
-        ->assertSee('hasta 3 km de la sucursal')
+        ->assertSee('hasta 3 km de la planta')
         ->assertSee('data-latitud="20.5299754"', false)
         ->assertSee('data-radio-km="3"', false)
         ->assertSee('data-total="100"', false)
@@ -159,7 +163,7 @@ test('no se crea el pedido a domicilio con datos inválidos', function (string $
     // Entonces: el carrito sigue igual para que lo intente de nuevo
     $respuesta->assertSessionHasErrors($campo)->assertSessionHas('carrito', [$this->taco->id => 1]);
     expect(Pedido::count())->toBe(0);
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 })->with([
     'sin forma de entrega' => ['tipo_entrega', ''],
     'forma de entrega inventada' => ['tipo_entrega', 'dron'],
@@ -198,7 +202,7 @@ test('no puede pagar con menos del total', function () {
     $respuesta = $this->post(route('checkout.store'), ['paga_con' => '99.99'] + $this->datos);
 
     // Entonces: el mensaje dice el total
-    $respuesta->assertSessionHasErrors(['paga_con' => 'Debes pagar con al menos el total del pedido ($100.00).']);
+    $respuesta->assertSessionHasErrors(['paga_con' => 'Debes pagar con al menos el total con flete ($100.00).']);
     expect(Pedido::count())->toBe(0);
 });
 
@@ -213,10 +217,10 @@ test('no se entrega fuera del radio de la sucursal', function () {
 
     // Entonces
     $respuesta->assertSessionHasErrors([
-        'latitud' => 'Tu ubicación está a 3.0 km y solo entregamos hasta 3 km. Puedes elegir recoger tu pedido en la sucursal.',
+        'latitud' => 'Tu ubicación está a 3.0 km y solo entregamos hasta 3 km. Puedes elegir recoger tu pedido en la planta.',
     ])->assertSessionHas('carrito', [$this->taco->id => 1]);
     expect(Pedido::count())->toBe(0);
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 test('se entrega hasta el borde del radio', function () {
@@ -274,7 +278,7 @@ test('la confirmación muestra la dirección y el cambio', function () {
         ->assertSee('Av. Juárez 120 int. 4, col. Centro')
         ->assertSee('Referencia: Portón verde')
         ->assertSee('Pagas con $150.00, tu cambio: $50.00')
-        ->assertDontSee('Recoger en sucursal');
+        ->assertDontSee('Recoger en planta');
 });
 
 test('la confirmación sin "con cuánto paga" dice que paga con el monto exacto', function () {
@@ -298,13 +302,13 @@ test('el correo al administrador trae la dirección, la ubicación y el cambio',
     $this->post(route('checkout.store'), $this->datos);
 
     // Entonces: render() arma el HTML del correo para buscar texto en él
-    Mail::assertSent(PedidoNuevo::class, function (PedidoNuevo $correo) {
+    Mail::assertQueued(PedidoNuevo::class, function (PedidoNuevo $correo) {
         $html = $correo->render();
 
         return str_contains($html, 'Av. Juárez 120 int. 4, col. Centro')
             && str_contains($html, 'Portón verde')
             && str_contains($html, 'query=20.548,-102.34')
-            && str_contains($html, '2.2 km en línea recta desde la sucursal')
+            && str_contains($html, '2.2 km en línea recta desde la planta')
             && str_contains($html, 'llevar $50.00 de cambio');
     });
 });

@@ -21,11 +21,12 @@ class ProductoFactory extends Factory
         return [
             'categoria_id' => Categoria::factory(), // crea una categoría si no se indica otra
             'nombre' => fake()->randomElement([
-                'Taco al pastor', 'Taco de bistec', 'Torta de milanesa', 'Quesadilla',
-                'Agua de horchata', 'Refresco', 'Flan', 'Enchiladas verdes',
+                'Tabicón sólido 15×20×40', 'Block hueco 20×20×40', 'Tabique rojo', 'Adoquín hexagonal',
+                'Brocal de concreto', 'Poste de concreto', 'Laja cortada', 'Piedra pórfido',
             ]),
             'descripcion' => fake()->sentence(),
             'precio' => fake()->randomFloat(2, 15, 150),
+            'unidad' => 'pieza',
             'imagen' => null, // la imagen se sube en el CRUD del admin
             'disponible' => true,
         ];

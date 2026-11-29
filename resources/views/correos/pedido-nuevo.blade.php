@@ -13,7 +13,7 @@
 **Referencia:** {{ $pedido->referencia }}<br>
 @endif
 **Ubicación:** [Ver en Google Maps](https://www.google.com/maps/search/?api=1&query={{ $pedido->latitud }},{{ $pedido->longitud }})
-({{ number_format($pedido->distancia_km, 1) }} km en línea recta desde la sucursal)<br>
+({{ number_format($pedido->distancia_km, 1) }} km en línea recta desde la planta)<br>
 **Pago:** Efectivo, {{ $pedido->cambio !== null ? 'paga con $'.number_format($pedido->paga_con, 2).' (llevar $'.number_format($pedido->cambio, 2).' de cambio)' : 'con el monto exacto' }}
 @else
 **Entrega:** Recoger en {{ $pedido->sucursal->nombre }}<br>
@@ -27,6 +27,9 @@
 @foreach ($pedido->productos as $producto)
 | {{ $producto->nombre }} | {{ $producto->pivot->cantidad }} | ${{ number_format($producto->pivot->subtotal, 2) }} |
 @endforeach
+@if ($pedido->costo_envio > 0)
+| Flete | | ${{ number_format($pedido->costo_envio, 2) }} |
+@endif
 | **Total** | | **${{ number_format($pedido->total, 2) }}** |
 </x-mail::table>
 

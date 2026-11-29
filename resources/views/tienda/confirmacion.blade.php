@@ -51,7 +51,7 @@
                         @else
                             <p class="mb-3">
                                 <i class="bi bi-shop text-tienda me-1"></i>
-                                <strong>Recoger en sucursal</strong>
+                                <strong>Recoger en planta</strong>
                                 <br><span class="text-body-secondary small">{{ $pedido->sucursal->nombre }}: {{ $pedido->sucursal->direccion }}</span>
                                 <br><span class="text-body-secondary small">Tel. {{ $pedido->sucursal->telefono }}</span>
                             </p>
@@ -78,12 +78,19 @@
                                 <li class="d-flex justify-content-between gap-2 py-2 border-bottom">
                                     <span>
                                         {{ $producto->pivot->cantidad }} × {{ $producto->nombre }}
-                                        <br><span class="text-body-secondary small">${{ number_format($producto->pivot->precio_unitario, 2) }} c/u</span>
+                                        <br><span class="text-body-secondary small">${{ number_format($producto->pivot->precio_unitario, 2) }} por {{ $producto->unidad_texto }}</span>
                                     </span>
                                     <span class="text-nowrap">${{ number_format($producto->pivot->subtotal, 2) }}</span>
                                 </li>
                             @endforeach
                         </ul>
+                        {{-- Flete guardado en el pedido (0 si recoge en planta) --}}
+                        @if ($pedido->costo_envio > 0)
+                            <div class="d-flex justify-content-between pt-2 text-body-secondary">
+                                <span>Flete ({{ number_format($pedido->distancia_km, 1) }} km)</span>
+                                <span>${{ number_format($pedido->costo_envio, 2) }}</span>
+                            </div>
+                        @endif
                         <div class="d-flex justify-content-between fs-5 mt-3">
                             <span>Total</span>
                             <span class="precio">${{ number_format($pedido->total, 2) }}</span>
@@ -99,7 +106,13 @@
                         <i class="bi bi-receipt"></i> Mis pedidos
                     </a>
                 @endif
-                <a class="btn btn-tienda" href="{{ route('menu') }}">Volver al menú</a>
+                {{-- Ticket en PDF: solo para el dueño del pedido o el admin (el invitado no tiene cuenta) --}}
+                @can('view', $pedido)
+                    <a class="btn btn-outline-tienda" href="{{ route('pedido.ticket', $pedido) }}">
+                        <i class="bi bi-file-earmark-pdf"></i> Descargar ticket
+                    </a>
+                @endcan
+                <a class="btn btn-tienda" href="{{ route('catalogo') }}">Volver al catálogo</a>
             </div>
         </div>
     </section>

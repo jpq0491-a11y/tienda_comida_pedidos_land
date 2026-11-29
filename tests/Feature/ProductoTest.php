@@ -34,6 +34,7 @@ function datosProducto(array $cambios = []): array
         'nombre' => 'Taco al pastor',
         'descripcion' => 'Con piña y cebolla',
         'precio' => '25.50',
+        'unidad' => 'pieza',
         'disponible' => '1',
     ], $cambios);
 }

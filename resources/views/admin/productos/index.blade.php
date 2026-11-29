@@ -46,7 +46,7 @@
                                     <span class="text-muted">—</span>
                                 @endforelse
                             </td>
-                            <td class="text-end">${{ number_format($producto->precio, 2) }}</td>
+                            <td class="text-end">${{ number_format($producto->precio, 2) }} <span class="text-muted small">/ {{ $producto->unidad_texto }}</span></td>
                             <td class="text-center">
                                 @if ($producto->disponible)
                                     <span class="badge text-bg-success">Sí</span>

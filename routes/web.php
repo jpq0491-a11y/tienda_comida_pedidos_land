@@ -1,22 +1,23 @@
 <?php
 
 use App\Http\Controllers\CarritoController;
+use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\InicioController;
-use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MisPedidosController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\TicketPedidoController;
 use Illuminate\Support\Facades\Route;
 
 // Landing de la tienda (Blade). Antes era Route::inertia('/', 'Welcome');
 // se conserva el nombre 'home' porque el starter kit redirige a esa ruta
 Route::get('/', InicioController::class)->name('home');
 
-// Menú público agrupado por categoría
-Route::get('/menu', MenuController::class)->name('menu');
+// Catálogo público agrupado por categoría
+Route::get('/catalogo', CatalogoController::class)->name('catalogo');
 
 // Carrito de invitado (se guarda en la sesión)
 Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');
@@ -35,6 +36,9 @@ Route::get('/pedido/{pedido:folio}', [CheckoutController::class, 'confirmacion']
 Route::middleware('auth')->group(function () {
     Route::get('/mis-pedidos', [MisPedidosController::class, 'index'])->name('mis-pedidos.index');
     Route::get('/mis-pedidos/{pedido}', [MisPedidosController::class, 'show'])->name('mis-pedidos.show');
+
+    // Ticket en PDF: lo descargan el dueño del pedido y el admin (el controlador revisa PedidoPolicy)
+    Route::get('/pedido/{pedido:folio}/ticket', TicketPedidoController::class)->name('pedido.ticket');
 });
 
 // Panel de administración: requiere sesión iniciada y pasar el Gate 'administrar'

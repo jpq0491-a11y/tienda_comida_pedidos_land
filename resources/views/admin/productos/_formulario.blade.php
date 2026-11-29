@@ -32,13 +32,30 @@
     @enderror
 </div>
 
-<div class="mb-3">
-    <label for="precio" class="form-label">Precio</label>
-    <div class="input-group has-validation">
-        <span class="input-group-text">$</span>
-        <input type="number" id="precio" name="precio" class="form-control @error('precio') is-invalid @enderror"
-            value="{{ old('precio', $producto->precio) }}" min="0.01" max="99999.99" step="0.01" required>
-        @error('precio')
+<div class="row g-3 mb-3">
+    <div class="col-sm-7">
+        <label for="precio" class="form-label">Precio</label>
+        <div class="input-group has-validation">
+            <span class="input-group-text">$</span>
+            <input type="number" id="precio" name="precio" class="form-control @error('precio') is-invalid @enderror"
+                value="{{ old('precio', $producto->precio) }}" min="0.01" max="99999.99" step="0.01" required>
+            @error('precio')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+    </div>
+    <div class="col-sm-5">
+        {{-- El precio es por UNA unidad: por pieza, por m² o por tonelada --}}
+        <label for="unidad" class="form-label">Unidad de venta</label>
+        <select id="unidad" name="unidad" class="form-select @error('unidad') is-invalid @enderror" required>
+            @foreach (App\Models\Producto::UNIDADES as $clave => $texto)
+                {{-- Un producto nuevo todavía no tiene unidad: se propone "pieza" --}}
+                <option value="{{ $clave }}" @selected(old('unidad', $producto->unidad ?? 'pieza') === $clave)>
+                    Por {{ $texto }}
+                </option>
+            @endforeach
+        </select>
+        @error('unidad')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
     </div>

@@ -29,14 +29,14 @@
                         <dd class="col-sm-8">{{ $producto->descripcion ?: '—' }}</dd>
 
                         <dt class="col-sm-4">Precio</dt>
-                        <dd class="col-sm-8">${{ number_format($producto->precio, 2) }}</dd>
+                        <dd class="col-sm-8">${{ number_format($producto->precio, 2) }} por {{ $producto->unidad_texto }}</dd>
 
                         <dt class="col-sm-4">Disponible</dt>
                         <dd class="col-sm-8">
                             @if ($producto->disponible)
                                 <span class="badge text-bg-success">Sí</span>
                             @else
-                                <span class="badge text-bg-secondary">No (aparece como agotado en el menú)</span>
+                                <span class="badge text-bg-secondary">No (aparece como agotado en el catálogo)</span>
                             @endif
                         </dd>
 

@@ -1,6 +1,6 @@
 @props([
     'titulo' => null,
-    'descripcion' => 'Comida casera para recoger en sucursal o con entrega a domicilio.',
+    'descripcion' => 'Blocks, tabicones, productos de concreto y piedra directo de fábrica, con entrega a tu obra.',
 ])
 
 <!DOCTYPE html>

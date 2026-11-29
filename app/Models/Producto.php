@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,11 +13,20 @@ class Producto extends Model
 {
     use HasFactory, SoftDeletes;
 
+    // Unidades de venta: clave que se guarda en la columna => texto que ve el cliente ("$24.00 por pieza").
+    // La validan los Form Requests con Rule::in(array_keys(Producto::UNIDADES))
+    public const UNIDADES = [
+        'pieza' => 'pieza',
+        'm2' => 'm²',
+        'tonelada' => 'tonelada',
+    ];
+
     protected $fillable = [
         'categoria_id',
         'nombre',
         'descripcion',
         'precio',
+        'unidad',
         'imagen',
         'disponible',
     ];
@@ -27,6 +37,12 @@ class Producto extends Model
             'precio' => 'decimal:2',
             'disponible' => 'boolean',
         ];
+    }
+
+    // $producto->unidad_texto: "m²" en lugar de la clave "m2" que se guarda en la base de datos
+    protected function unidadTexto(): Attribute
+    {
+        return Attribute::get(fn () => self::UNIDADES[$this->unidad] ?? $this->unidad);
     }
 
     public function categoria(): BelongsTo

@@ -1,8 +1,8 @@
-<x-layout-tienda titulo="Menú" descripcion="Conoce nuestro menú de comida casera y haz tu pedido en línea.">
+<x-layout-tienda titulo="Catálogo" descripcion="Blocks, tabicones, productos de concreto y piedra directo de fábrica. Haz tu pedido en línea.">
     <header class="hero-tienda py-5">
         <div class="container px-4 px-lg-5 text-center text-white">
-            <h1 class="fw-bolder">Nuestro <span>menú</span></h1>
-            <p class="lead text-white-50 mb-0">Elige tus platillos favoritos, todo hecho al momento.</p>
+            <h1 class="fw-bolder">Nuestro <span>catálogo</span></h1>
+            <p class="lead text-white-50 mb-0">Blocks, tabicones, concreto y piedra, directo de fábrica.</p>
         </div>
     </header>
 
@@ -10,12 +10,12 @@
         <section class="py-5">
             <div class="container text-center">
                 <i class="bi bi-journal-x display-4 text-tienda"></i>
-                <p class="lead mt-3 mb-0">Por ahora no hay platillos en el menú. Vuelve pronto.</p>
+                <p class="lead mt-3 mb-0">Por ahora no hay productos en el catálogo. Vuelve pronto.</p>
             </div>
         </section>
     @else
         {{-- Accesos rápidos a cada categoría (enlaces a los id de las secciones) --}}
-        <nav class="bg-white border-bottom py-3" aria-label="Categorías del menú">
+        <nav class="bg-white border-bottom py-3" aria-label="Categorías del catálogo">
             <div class="container px-4 px-lg-5 d-flex flex-wrap justify-content-center gap-2">
                 @foreach ($categorias as $categoria)
                     <a class="btn btn-outline-tienda btn-sm rounded-pill" href="#categoria-{{ $categoria->id }}">

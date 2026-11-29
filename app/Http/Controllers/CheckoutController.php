@@ -9,6 +9,7 @@ use App\Models\Pedido;
 use App\Models\Sucursal;
 use App\Models\User;
 use App\Services\CalculadoraDistancia;
+use App\Services\CalculadoraFlete;
 use App\Services\Carrito;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class CheckoutController extends Controller
         // Sin productos no hay nada que pedir
         if ($lineas->isEmpty()) {
             return redirect()->route('carrito.index')
-                ->with('error', 'Tu carrito está vacío. Agrega platillos antes de hacer tu pedido.');
+                ->with('error', 'Tu carrito está vacío. Agrega productos antes de hacer tu pedido.');
         }
 
         // Cliente con cuenta: el nombre sale de su cuenta, el teléfono de su último pedido
@@ -45,20 +46,23 @@ class CheckoutController extends Controller
             'lineas' => $lineas,
             'total' => round($lineas->sum('subtotal'), 2),
             'sucursal' => Sucursal::first(),
+            // Reglas de la entrega en obra: el JS calcula el flete en vivo con los mismos rangos
+            'minimoDomicilio' => config('tienda.minimo_domicilio'),
+            'rangosFlete' => config('tienda.flete'),
             'nombreSugerido' => $usuario?->name,
             'telefonoSugerido' => $ultimoPedido?->telefono,
             'domicilioSugerido' => $ultimoDomicilio,
         ]);
     }
 
-    public function store(StorePedidoRequest $request, Carrito $carrito, CalculadoraDistancia $calculadora): RedirectResponse
+    public function store(StorePedidoRequest $request, Carrito $carrito, CalculadoraDistancia $calculadora, CalculadoraFlete $flete): RedirectResponse
     {
         $productosAntes = count(session('carrito', []));
         $lineas = $carrito->lineas();
 
         if ($lineas->isEmpty()) {
             return redirect()->route('carrito.index')
-                ->with('error', 'Tu carrito está vacío. Agrega platillos antes de hacer tu pedido.');
+                ->with('error', 'Tu carrito está vacío. Agrega productos antes de hacer tu pedido.');
         }
 
         // Si algo se agotó mientras llenaba el formulario, el total cambió: que lo revise antes de pedir
@@ -70,13 +74,17 @@ class CheckoutController extends Controller
         $sucursal = Sucursal::firstOrFail();
         $datos = $request->validated();
 
-        // La distancia la calcula el servidor con las coordenadas del mapa: la que muestra el JS
-        // es solo un aviso y se podría alterar. Con "recoger" no hay coordenadas (queda null).
+        // La distancia y el flete los calcula el servidor con las coordenadas del mapa: lo que muestra
+        // el JS es solo un aviso y se podría alterar. Con "recoger" no hay distancia (null) ni flete (0).
         $distanciaKm = null;
+        $costoEnvio = 0;
         if ($datos['tipo_entrega'] === 'domicilio') {
-            $distanciaKm = round($calculadora->kilometros(
+            $kilometros = $calculadora->kilometros(
                 $sucursal->latitud, $sucursal->longitud, $datos['latitud'], $datos['longitud']
-            ), 2);
+            );
+            $distanciaKm = round($kilometros, 2);
+            // Con la distancia sin redondear, igual que en StorePedidoRequest
+            $costoEnvio = $flete->costo($kilometros);
         }
 
         // DB::transaction no es una consulta: agrupa el pedido y sus productos para que se guarden
@@ -84,7 +92,7 @@ class CheckoutController extends Controller
         // Con sesión, el pedido queda en la cuenta del cliente; el invitado compra igual (user_id null)
         $userId = $request->user()?->id;
 
-        $pedido = DB::transaction(function () use ($datos, $lineas, $sucursal, $distanciaKm, $userId) {
+        $pedido = DB::transaction(function () use ($datos, $lineas, $sucursal, $distanciaKm, $costoEnvio, $userId) {
             // Datos del formulario (ya validados, incluye tipo_entrega, y la dirección, las coordenadas
             // y paga_con solo si es a domicilio) + los que decide el servidor
             $pedido = Pedido::create(array_merge($datos, [
@@ -93,7 +101,9 @@ class CheckoutController extends Controller
                 'sucursal_id' => $sucursal->id,
                 'distancia_km' => $distanciaKm,
                 'metodo_pago' => 'efectivo',
-                'total' => round($lineas->sum('subtotal'), 2),
+                'costo_envio' => $costoEnvio,
+                // total = productos + flete
+                'total' => round($lineas->sum('subtotal') + $costoEnvio, 2),
                 'estado' => 'pendiente',
             ]));
 
@@ -132,8 +142,10 @@ class CheckoutController extends Controller
 
     /**
      * Manda el correo de pedido nuevo a todos los usuarios con rol admin.
-     * Si el correo falla, el pedido ya está guardado: se registra el error en el log
-     * (storage/logs/laravel.log) y el cliente sigue a su confirmación sin ver nada raro.
+     * PedidoNuevo va en cola (ShouldQueue): aquí solo se guarda el trabajo en la tabla jobs
+     * y el worker lo envía después (con reintentos si el servidor de correo falla).
+     * Si ni siquiera se puede guardar en la cola, el pedido ya está guardado: se registra el error
+     * en el log (storage/logs/laravel.log) y el cliente sigue a su confirmación sin ver nada raro.
      */
     private function avisarAdministradores(Pedido $pedido): void
     {
@@ -152,7 +164,10 @@ class CheckoutController extends Controller
 
     /**
      * Manda la confirmación al correo de la cuenta del cliente. El invitado no da correo, así que no recibe nada.
-     * Igual que con el admin: si el correo falla, el pedido ya está guardado y solo se registra el error.
+     * Igual que con el admin: va en cola, y si falla al guardarse solo se registra el error.
+     *
+     * later(): sale 5 segundos después del aviso al admin. Mailtrap gratis rechaza dos correos
+     * en el mismo segundo ("Too many emails per second"); con la espera no chocan.
      */
     private function confirmarAlCliente(Pedido $pedido): void
     {
@@ -161,20 +176,20 @@ class CheckoutController extends Controller
         }
 
         try {
-            Mail::to($pedido->user)->send(new PedidoConfirmado($pedido));
+            Mail::to($pedido->user)->later(now()->addSeconds(5), new PedidoConfirmado($pedido));
         } catch (Throwable $error) {
             report($error);
         }
     }
 
     /**
-     * Folio corto y difícil de adivinar, por ejemplo SC-7K2M9QXA ("SC" de Sabor de Casa).
+     * Folio corto y difícil de adivinar, por ejemplo CB-7K2M9QXA ("CB" de Construblock).
      * Se usará en la URL de la página de confirmación.
      */
     private function generarFolio(): string
     {
         do {
-            $folio = 'SC-'.Str::upper(Str::random(8));
+            $folio = 'CB-'.Str::upper(Str::random(8));
         } while (Pedido::where('folio', $folio)->exists());
 
         return $folio;
