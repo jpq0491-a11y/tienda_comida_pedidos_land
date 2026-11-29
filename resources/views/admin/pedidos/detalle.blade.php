@@ -145,6 +145,12 @@
                             @endforeach
                         </tbody>
                         <tfoot>
+                            @if ($pedido->costo_envio > 0)
+                                <tr>
+                                    <td colspan="3" class="text-end">Flete</td>
+                                    <td class="text-end">${{ number_format($pedido->costo_envio, 2) }}</td>
+                                </tr>
+                            @endif
                             <tr>
                                 <th colspan="3" class="text-end">Total</th>
                                 <th class="text-end">${{ number_format($pedido->total, 2) }}</th>

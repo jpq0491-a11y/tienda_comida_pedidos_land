@@ -17,6 +17,10 @@ beforeEach(function () {
     // Mail::fake(): ningún correo sale de verdad, solo se registra para revisarlo
     Mail::fake();
 
+    // Estas pruebas revisan dirección, mapa, radio y cambio. El pedido mínimo y el flete
+    // se apagan aquí y se prueban aparte en FleteTest
+    config(['tienda.minimo_domicilio' => 0, 'tienda.flete' => [['hasta_km' => 999, 'costo' => 0]]]);
+
     // La sucursal en Ayotlán, Jalisco, con entrega hasta 3 km
     $this->sucursal = Sucursal::factory()->create([
         'nombre' => 'Sucursal Centro',
@@ -198,7 +202,7 @@ test('no puede pagar con menos del total', function () {
     $respuesta = $this->post(route('checkout.store'), ['paga_con' => '99.99'] + $this->datos);
 
     // Entonces: el mensaje dice el total
-    $respuesta->assertSessionHasErrors(['paga_con' => 'Debes pagar con al menos el total del pedido ($100.00).']);
+    $respuesta->assertSessionHasErrors(['paga_con' => 'Debes pagar con al menos el total con flete ($100.00).']);
     expect(Pedido::count())->toBe(0);
 });
 

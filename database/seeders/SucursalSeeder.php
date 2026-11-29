@@ -20,7 +20,7 @@ class SucursalSeeder extends Seeder
             // Frente a la planta, sobre la carretera (enlace de Google Maps que pasó el negocio)
             'latitud' => 20.5006622,
             'longitud' => -102.3311952,
-            'radio_entrega_km' => 3,
+            'radio_entrega_km' => 30,
         ]);
     }
 }

@@ -52,7 +52,7 @@
                 @csrf
                 <label class="visually-hidden" for="cantidad-{{ $producto->id }}">Cantidad</label>
                 {{-- Validación HTML5 en el navegador; el servidor vuelve a validar con CarritoRequest --}}
-                <input type="number" class="form-control text-center" style="width: 4.5rem;"
+                <input type="number" class="form-control text-center" style="width: 6rem;"
                     id="cantidad-{{ $producto->id }}" name="cantidad" value="1"
                     min="1" max="{{ config('tienda.maximo_por_producto') }}" required>
                 <button type="submit" class="btn btn-tienda">

@@ -41,7 +41,7 @@
                                                     <label class="visually-hidden" for="cantidad-{{ $linea['producto']->id }}">
                                                         Cantidad de {{ $linea['producto']->nombre }}
                                                     </label>
-                                                    <input type="number" class="form-control form-control-sm text-center" style="width: 4.5rem;"
+                                                    <input type="number" class="form-control form-control-sm text-center" style="width: 6rem;"
                                                         id="cantidad-{{ $linea['producto']->id }}" name="cantidad"
                                                         value="{{ $linea['cantidad'] }}"
                                                         min="1" max="{{ config('tienda.maximo_por_producto') }}" required>

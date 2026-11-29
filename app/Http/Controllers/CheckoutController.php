@@ -9,6 +9,7 @@ use App\Models\Pedido;
 use App\Models\Sucursal;
 use App\Models\User;
 use App\Services\CalculadoraDistancia;
+use App\Services\CalculadoraFlete;
 use App\Services\Carrito;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,13 +46,16 @@ class CheckoutController extends Controller
             'lineas' => $lineas,
             'total' => round($lineas->sum('subtotal'), 2),
             'sucursal' => Sucursal::first(),
+            // Reglas de la entrega en obra: el JS calcula el flete en vivo con los mismos rangos
+            'minimoDomicilio' => config('tienda.minimo_domicilio'),
+            'rangosFlete' => config('tienda.flete'),
             'nombreSugerido' => $usuario?->name,
             'telefonoSugerido' => $ultimoPedido?->telefono,
             'domicilioSugerido' => $ultimoDomicilio,
         ]);
     }
 
-    public function store(StorePedidoRequest $request, Carrito $carrito, CalculadoraDistancia $calculadora): RedirectResponse
+    public function store(StorePedidoRequest $request, Carrito $carrito, CalculadoraDistancia $calculadora, CalculadoraFlete $flete): RedirectResponse
     {
         $productosAntes = count(session('carrito', []));
         $lineas = $carrito->lineas();
@@ -70,13 +74,17 @@ class CheckoutController extends Controller
         $sucursal = Sucursal::firstOrFail();
         $datos = $request->validated();
 
-        // La distancia la calcula el servidor con las coordenadas del mapa: la que muestra el JS
-        // es solo un aviso y se podría alterar. Con "recoger" no hay coordenadas (queda null).
+        // La distancia y el flete los calcula el servidor con las coordenadas del mapa: lo que muestra
+        // el JS es solo un aviso y se podría alterar. Con "recoger" no hay distancia (null) ni flete (0).
         $distanciaKm = null;
+        $costoEnvio = 0;
         if ($datos['tipo_entrega'] === 'domicilio') {
-            $distanciaKm = round($calculadora->kilometros(
+            $kilometros = $calculadora->kilometros(
                 $sucursal->latitud, $sucursal->longitud, $datos['latitud'], $datos['longitud']
-            ), 2);
+            );
+            $distanciaKm = round($kilometros, 2);
+            // Con la distancia sin redondear, igual que en StorePedidoRequest
+            $costoEnvio = $flete->costo($kilometros);
         }
 
         // DB::transaction no es una consulta: agrupa el pedido y sus productos para que se guarden
@@ -84,7 +92,7 @@ class CheckoutController extends Controller
         // Con sesión, el pedido queda en la cuenta del cliente; el invitado compra igual (user_id null)
         $userId = $request->user()?->id;
 
-        $pedido = DB::transaction(function () use ($datos, $lineas, $sucursal, $distanciaKm, $userId) {
+        $pedido = DB::transaction(function () use ($datos, $lineas, $sucursal, $distanciaKm, $costoEnvio, $userId) {
             // Datos del formulario (ya validados, incluye tipo_entrega, y la dirección, las coordenadas
             // y paga_con solo si es a domicilio) + los que decide el servidor
             $pedido = Pedido::create(array_merge($datos, [
@@ -93,7 +101,9 @@ class CheckoutController extends Controller
                 'sucursal_id' => $sucursal->id,
                 'distancia_km' => $distanciaKm,
                 'metodo_pago' => 'efectivo',
-                'total' => round($lineas->sum('subtotal'), 2),
+                'costo_envio' => $costoEnvio,
+                // total = productos + flete
+                'total' => round($lineas->sum('subtotal') + $costoEnvio, 2),
                 'estado' => 'pendiente',
             ]));
 

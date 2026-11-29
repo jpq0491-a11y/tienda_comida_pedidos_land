@@ -4,11 +4,12 @@
             <h1 class="fw-bolder mb-4"><i class="bi bi-bag-check text-tienda"></i> Confirmar pedido</h1>
 
             {{-- data-total: el JS lo usa para calcular el cambio en vivo (el servidor lo vuelve a validar).
+                 data-flete: rangos de flete (JSON) para mostrar el costo en cuanto marca su ubicación.
                  data-cuenta: de quién es el borrador del JS (id de la cuenta o "invitado"), para no mostrarle
                  a una persona lo que escribió otra en la misma pestaña.
                  data-con-errores: si el servidor regresó el formulario, el JS no pisa lo que eligió --}}
             <form id="formulario-checkout" action="{{ route('checkout.store') }}" method="POST"
-                data-total="{{ $total }}" data-cuenta="{{ auth()->id() ?? 'invitado' }}"
+                data-total="{{ $total }}" data-flete='@json($rangosFlete)' data-cuenta="{{ auth()->id() ?? 'invitado' }}"
                 @if (session()->hasOldInput()) data-con-errores @endif>
                 @csrf
                 <div class="row g-4">
@@ -79,7 +80,19 @@
                                     <input class="form-check-input @error('tipo_entrega') is-invalid @enderror" type="radio"
                                         name="tipo_entrega" id="entrega-domicilio" value="domicilio" @checked($esDomicilio)>
                                     <label class="form-check-label" for="entrega-domicilio">
-                                        <i class="bi bi-house-door text-tienda me-1"></i><strong>Entrega a domicilio</strong>
+                                        <i class="bi bi-truck text-tienda me-1"></i><strong>Entrega a domicilio</strong>
+                                        {{-- Reglas de la entrega: pedido mínimo y flete por distancia (config/tienda.php) --}}
+                                        <br><span class="text-body-secondary small">
+                                            Para pedidos desde ${{ number_format($minimoDomicilio, 2) }}. Flete:
+                                            @foreach ($rangosFlete as $rango)
+                                                ${{ number_format($rango['costo']) }} hasta {{ $rango['hasta_km'] }} km{{ $loop->last ? '.' : ',' }}
+                                            @endforeach
+                                        </span>
+                                        @if ($total < $minimoDomicilio)
+                                            <br><span class="text-danger small">
+                                                Te faltan ${{ number_format($minimoDomicilio - $total, 2) }} para la entrega a domicilio.
+                                            </span>
+                                        @endif
                                     </label>
                                     @error('tipo_entrega')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -213,9 +226,14 @@
                                     </li>
                                 @endforeach
                             </ul>
+                            {{-- Flete: el JS lo llena al marcar la ubicación. El que se cobra lo calcula el servidor --}}
+                            <div id="fila-flete" @class(['d-flex justify-content-between pt-2 text-body-secondary', 'd-none' => ! $esDomicilio])>
+                                <span>Flete</span>
+                                <span id="flete-texto">Marca tu ubicación</span>
+                            </div>
                             <div class="d-flex justify-content-between fs-5 my-3">
                                 <span>Total</span>
-                                <span class="precio">${{ number_format($total, 2) }}</span>
+                                <span id="total-texto" class="precio">${{ number_format($total, 2) }}</span>
                             </div>
 
                             <button type="submit" class="btn btn-tienda w-100 mb-2">Confirmar pedido</button>

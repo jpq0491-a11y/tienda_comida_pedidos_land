@@ -5,7 +5,8 @@
  *    - sessionStorage se borra al cerrar la pestaña (no deja datos en computadoras compartidas).
  *    - Nada se manda al servidor hasta que el cliente confirma el pedido.
  * 2. Muestra la dirección, el mapa y "¿con cuánto pagas?" solo si elige entrega a domicilio.
- * 3. Calcula el cambio en vivo. Es solo un aviso: el servidor vuelve a validar la cantidad.
+ * 3. Calcula el flete según la distancia, el total con flete y el cambio en vivo.
+ *    Es solo un aviso: el servidor vuelve a calcular el flete y a validar la cantidad.
  * 4. Mapa (Leaflet + OpenStreetMap): el cliente marca su casa con un clic o con
  *    "Usar mi ubicación" y se llenan los inputs hidden latitud y longitud.
  */
@@ -45,6 +46,14 @@
     // Se trabaja en centavos (enteros): 0.1 + 0.2 en JavaScript da 0.30000000000000004
     const totalCentavos = Math.round(parseFloat(formulario.dataset.total) * 100);
     const formatoPesos = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+
+    // Flete: mismos rangos que App\Services\CalculadoraFlete (vienen de config/tienda.php en data-flete).
+    // null = todavía no marca su ubicación
+    const rangosFlete = JSON.parse(formulario.dataset.flete || '[]');
+    const filaFlete = document.getElementById('fila-flete');
+    const fleteTexto = document.getElementById('flete-texto');
+    const totalTexto = document.getElementById('total-texto');
+    let fleteCentavos = null;
 
     /* ---------- Borrador ---------- */
 
@@ -93,10 +102,35 @@
         if (domicilio) {
             crearMapa();
         } else {
-            // En sucursal no se pregunta con cuánto paga: se vacía para que no se mande
+            // En planta no se pregunta con cuánto paga: se vacía para que no se mande
             pagaCon.value = '';
             calcularCambio();
         }
+
+        mostrarTotal();
+    }
+
+    /* ---------- Flete y total ---------- */
+
+    // Primer rango en el que cabe la distancia; más lejos que el último, se cobra el último
+    function costoFlete(kilometros) {
+        const rango = rangosFlete.find(function (r) { return kilometros <= r.hasta_km; })
+            || rangosFlete[rangosFlete.length - 1];
+        return rango ? rango.costo : 0;
+    }
+
+    // Total que va a pagar: productos + flete (solo con domicilio y si ya marcó su ubicación)
+    function totalAPagarCentavos() {
+        return totalCentavos + (esDomicilio() && fleteCentavos !== null ? fleteCentavos : 0);
+    }
+
+    function mostrarTotal() {
+        filaFlete.classList.toggle('d-none', !esDomicilio());
+        fleteTexto.textContent = fleteCentavos === null ? 'Marca tu ubicación' : formatoPesos.format(fleteCentavos / 100);
+        totalTexto.textContent = formatoPesos.format(totalAPagarCentavos() / 100);
+        // Validación HTML5: con cuánto paga debe alcanzar para el total con flete
+        pagaCon.min = (totalAPagarCentavos() / 100).toFixed(2);
+        calcularCambio();
     }
 
     function calcularCambio() {
@@ -108,7 +142,7 @@
         }
 
         const pagaCentavos = Math.round(parseFloat(pagaCon.value) * 100);
-        const diferencia = pagaCentavos - totalCentavos;
+        const diferencia = pagaCentavos - totalAPagarCentavos();
 
         if (diferencia >= 0) {
             cambio.textContent = diferencia === 0
@@ -206,11 +240,15 @@
         fueraDeZona = kilometros > radioKm;
 
         if (fueraDeZona) {
+            fleteCentavos = null;
             avisar('Estás a ' + formatoKm.format(kilometros) + ' km: no llegamos hasta ahí (entregamos hasta '
                 + radioKm + ' km). Puedes elegir recoger tu pedido en la planta.', true);
         } else {
-            avisar('Estás a ' + formatoKm.format(kilometros) + ' km de la planta: ¡sí llegamos!', false, true);
+            fleteCentavos = Math.round(costoFlete(kilometros) * 100);
+            avisar('Estás a ' + formatoKm.format(kilometros) + ' km de la planta: ¡sí llegamos! Flete: '
+                + formatoPesos.format(fleteCentavos / 100), false, true);
         }
+        mostrarTotal();
 
         // Los inputs hidden no disparan el evento input: se guarda a mano
         guardarBorrador();

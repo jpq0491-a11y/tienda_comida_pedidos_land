@@ -84,6 +84,13 @@
                                 </li>
                             @endforeach
                         </ul>
+                        {{-- Flete guardado en el pedido (0 si recoge en planta) --}}
+                        @if ($pedido->costo_envio > 0)
+                            <div class="d-flex justify-content-between pt-2 text-body-secondary">
+                                <span>Flete ({{ number_format($pedido->distancia_km, 1) }} km)</span>
+                                <span>${{ number_format($pedido->costo_envio, 2) }}</span>
+                            </div>
+                        @endif
                         <div class="d-flex justify-content-between fs-5 mt-3">
                             <span>Total</span>
                             <span class="precio">${{ number_format($pedido->total, 2) }}</span>

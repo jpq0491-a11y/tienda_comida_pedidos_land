@@ -84,6 +84,11 @@
         </tbody>
     </table>
     <table class="total">
+        @if ($pedido->costo_envio > 0)
+            <tr>
+                <td class="derecha" style="font-size: 12px; font-weight: normal;">Flete: ${{ number_format($pedido->costo_envio, 2) }}</td>
+            </tr>
+        @endif
         <tr>
             <td class="derecha">Total: ${{ number_format($pedido->total, 2) }}</td>
         </tr>

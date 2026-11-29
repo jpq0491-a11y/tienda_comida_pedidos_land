@@ -89,15 +89,15 @@ test('no se puede agregar un producto agotado', function () {
 });
 
 test('no se puede pasar del máximo de piezas por producto', function () {
-    // Dado: ya tiene 18 y el máximo es 20
-    $this->withSession(['carrito' => [$this->taco->id => 18]]);
+    // Dado: ya tiene 4998 y el máximo es 5000
+    $this->withSession(['carrito' => [$this->taco->id => 4998]]);
 
     // Cuando
     $respuesta = $this->post(route('carrito.agregar', $this->taco), ['cantidad' => 3]);
 
     // Entonces: no cambia nada
     $respuesta->assertSessionHas('error')
-        ->assertSessionHas('carrito', [$this->taco->id => 18]);
+        ->assertSessionHas('carrito', [$this->taco->id => 4998]);
 });
 
 test('no se agrega con una cantidad inválida', function ($cantidad) {
@@ -112,7 +112,7 @@ test('no se agrega con una cantidad inválida', function ($cantidad) {
     'negativa' => [-1],
     'texto' => ['abc'],
     'decimal' => [1.5],
-    'mayor al máximo' => [21],
+    'mayor al máximo' => [5001],
 ]);
 
 test('el error de validación se muestra en la página', function () {
@@ -165,7 +165,7 @@ test('no se actualiza con una cantidad inválida', function () {
     $this->withSession(['carrito' => [$this->taco->id => 2]]);
 
     // Cuando
-    $respuesta = $this->patch(route('carrito.actualizar', $this->taco), ['cantidad' => 99]);
+    $respuesta = $this->patch(route('carrito.actualizar', $this->taco), ['cantidad' => 5001]);
 
     // Entonces
     $respuesta->assertSessionHasErrors('cantidad')

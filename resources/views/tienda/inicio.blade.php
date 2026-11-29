@@ -29,7 +29,7 @@
                     <span class="icono-paso"><i class="bi bi-truck"></i></span>
                     <h5 class="fw-bolder mt-3">2. Recoge o te lo llevamos</h5>
                     <p class="text-body-secondary mb-0">
-                        Entregamos hasta {{ $sucursal ? (float) $sucursal->radio_entrega_km : 3 }} km del patio.
+                        Entregamos en tu obra hasta {{ $sucursal ? (float) $sucursal->radio_entrega_km : 30 }} km de la planta, en pedidos desde ${{ number_format(config('tienda.minimo_domicilio')) }}.
                     </p>
                 </div>
                 <div class="col-md-4">

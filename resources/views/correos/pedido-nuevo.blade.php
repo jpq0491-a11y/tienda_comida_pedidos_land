@@ -27,6 +27,9 @@
 @foreach ($pedido->productos as $producto)
 | {{ $producto->nombre }} | {{ $producto->pivot->cantidad }} | ${{ number_format($producto->pivot->subtotal, 2) }} |
 @endforeach
+@if ($pedido->costo_envio > 0)
+| Flete | | ${{ number_format($pedido->costo_envio, 2) }} |
+@endif
 | **Total** | | **${{ number_format($pedido->total, 2) }}** |
 </x-mail::table>
 
