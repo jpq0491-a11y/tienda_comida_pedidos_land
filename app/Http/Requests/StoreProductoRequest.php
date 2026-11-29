@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Producto;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,6 +26,7 @@ class StoreProductoRequest extends FormRequest
             'descripcion' => ['nullable', 'string', 'max:500'],
             // decimal:0,2 = de 0 a 2 decimales; evita que 25.999 se redondee sin avisar
             'precio' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999.99'],
+            'unidad' => ['required', Rule::in(array_keys(Producto::UNIDADES))],
             'disponible' => ['boolean'],
             'etiquetas' => ['nullable', 'array'],
             'etiquetas.*' => ['integer', 'exists:etiquetas,id'],
@@ -51,6 +53,8 @@ class StoreProductoRequest extends FormRequest
             'precio.decimal' => 'El precio puede tener máximo 2 decimales.',
             'precio.min' => 'El precio debe ser mayor a cero.',
             'precio.max' => 'El precio no puede ser mayor a 99,999.99.',
+            'unidad.required' => 'Elige la unidad de venta.',
+            'unidad.in' => 'La unidad elegida no es válida.',
             'disponible.boolean' => 'El valor de "disponible" no es válido.',
             'etiquetas.array' => 'Las etiquetas no son válidas.',
             'etiquetas.*.integer' => 'Una de las etiquetas elegidas no es válida.',

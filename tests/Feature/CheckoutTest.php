@@ -198,7 +198,7 @@ test('la confirmación muestra el pedido sin el teléfono del cliente', function
         ->assertSee('Sin cebolla')
         ->assertSee('Sucursal Centro')
         ->assertSee('Pendiente')
-        ->assertSeeInOrder(['2 × Agua de jamaica', '$25.50 c/u', '$51.00', '3 × Taco al pastor', '$60.00', '$111.00'])
+        ->assertSeeInOrder(['2 × Agua de jamaica', '$25.50 por pieza', '$51.00', '3 × Taco al pastor', '$60.00', '$111.00'])
         ->assertDontSee('5512345678');
 });
 

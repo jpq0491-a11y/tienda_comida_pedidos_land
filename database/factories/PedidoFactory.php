@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 /**
  * Pedido de invitado para recoger en sucursal, sin productos.
- * Pedido::factory()->domicilio()->conProductos([$taco->id => 2])->create()
+ * Pedido::factory()->domicilio()->conProductos([$block->id => 2])->create()
  *
  * @extends Factory<Pedido>
  */

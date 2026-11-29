@@ -28,7 +28,10 @@
                                     @foreach ($lineas as $linea)
                                         <tr>
                                             <td class="fw-bold">{{ $linea['producto']->nombre }}</td>
-                                            <td class="text-end">${{ number_format($linea['producto']->precio, 2) }}</td>
+                                            <td class="text-end">
+                                                ${{ number_format($linea['producto']->precio, 2) }}
+                                                <span class="text-body-secondary small">/ {{ $linea['producto']->unidad_texto }}</span>
+                                            </td>
                                             <td class="text-center">
                                                 {{-- Cambiar cantidad: PATCH porque solo modifica un dato --}}
                                                 <form action="{{ route('carrito.actualizar', $linea['producto']) }}" method="POST"

@@ -78,7 +78,7 @@
                                 <li class="d-flex justify-content-between gap-2 py-2 border-bottom">
                                     <span>
                                         {{ $producto->pivot->cantidad }} × {{ $producto->nombre }}
-                                        <br><span class="text-body-secondary small">${{ number_format($producto->pivot->precio_unitario, 2) }} c/u</span>
+                                        <br><span class="text-body-secondary small">${{ number_format($producto->pivot->precio_unitario, 2) }} por {{ $producto->unidad_texto }}</span>
                                     </span>
                                     <span class="text-nowrap">${{ number_format($producto->pivot->subtotal, 2) }}</span>
                                 </li>

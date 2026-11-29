@@ -77,7 +77,7 @@
                 <tr>
                     <td>{{ $producto->nombre }}</td>
                     <td class="derecha">{{ $producto->pivot->cantidad }}</td>
-                    <td class="derecha">${{ number_format($producto->pivot->precio_unitario, 2) }}</td>
+                    <td class="derecha">${{ number_format($producto->pivot->precio_unitario, 2) }} / {{ $producto->unidad_texto }}</td>
                     <td class="derecha">${{ number_format($producto->pivot->subtotal, 2) }}</td>
                 </tr>
             @endforeach

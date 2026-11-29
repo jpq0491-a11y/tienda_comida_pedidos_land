@@ -19,7 +19,7 @@
     @else
         {{-- Los productos del seeder no tienen imagen: se muestra un ícono --}}
         <div class="card-img-top sin-imagen d-flex align-items-center justify-content-center">
-            <i class="bi bi-egg-fried display-4"></i>
+            <i class="bi bi-bricks display-4"></i>
         </div>
     @endif
 
@@ -31,7 +31,7 @@
         <h5 class="fw-bolder">{{ $producto->nombre }}</h5>
         <p class="text-body-secondary small mb-2">{{ $producto->descripcion }}</p>
 
-        {{-- Etiquetas (Vegetariano, Picante...) como insignias; solo si ya se cargaron con with() --}}
+        {{-- Etiquetas (Diversos colores, Acabado aparente...) como insignias; solo si ya se cargaron con with() --}}
         @if ($producto->relationLoaded('etiquetas') && $producto->etiquetas->isNotEmpty())
             <div class="d-flex flex-wrap justify-content-center gap-1 mb-2">
                 @foreach ($producto->etiquetas as $etiqueta)
@@ -41,6 +41,7 @@
         @endif
 
         <span class="fs-5 precio">${{ number_format($producto->precio, 2) }}</span>
+        <span class="text-body-secondary small">por {{ $producto->unidad_texto }}</span>
     </div>
 
     {{-- Solo se puede agregar al carrito si está disponible --}}

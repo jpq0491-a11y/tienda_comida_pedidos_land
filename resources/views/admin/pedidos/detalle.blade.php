@@ -139,7 +139,7 @@
                                         @endif
                                     </td>
                                     <td class="text-center">{{ $producto->pivot->cantidad }}</td>
-                                    <td class="text-end">${{ number_format($producto->pivot->precio_unitario, 2) }}</td>
+                                    <td class="text-end">${{ number_format($producto->pivot->precio_unitario, 2) }} <span class="text-muted small">/ {{ $producto->unidad_texto }}</span></td>
                                     <td class="text-end">${{ number_format($producto->pivot->subtotal, 2) }}</td>
                                 </tr>
                             @endforeach

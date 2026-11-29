@@ -42,7 +42,7 @@
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.productos.*') ? 'active' : '' }}"
                                 href="{{ route('admin.productos.index') }}">
-                                <i class="bi bi-egg-fried"></i> Productos
+                                <i class="bi bi-bricks"></i> Productos
                             </a>
                         </li>
                         <li class="nav-item">

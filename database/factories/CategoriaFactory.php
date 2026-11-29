@@ -18,7 +18,7 @@ class CategoriaFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre' => fake()->randomElement(['Tacos', 'Tortas', 'Bebidas', 'Postres', 'Antojitos', 'Ensaladas']),
+            'nombre' => fake()->randomElement(['Blocks', 'Tabicones', 'Concreto', 'Piedra', 'Adoquines', 'Postes']),
             'orden' => fake()->numberBetween(1, 10),
         ];
     }
