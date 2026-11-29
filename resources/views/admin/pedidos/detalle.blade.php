@@ -97,22 +97,11 @@
 
                         <dt class="col-sm-4">Pago</dt>
                         <dd class="col-sm-8">
-                            @if ($pedido->metodo_pago === 'mercado_pago')
-                                Mercado Pago
-                                @if ($pedido->pagado_at)
-                                    <br><span class="badge text-bg-success">Pagado</span>
-                                    <span class="text-muted small">el {{ $pedido->pagado_at->format('d/m/Y H:i') }}, pago n.º {{ $pedido->pago_id }}</span>
-                                @else
-                                    <br><span class="badge text-bg-danger">Pago pendiente</span>
-                                    <span class="text-muted small">no lo prepares hasta que se pague</span>
-                                @endif
-                            @else
-                                Efectivo
-                            @endif
+                            Efectivo
                             @if ($pedido->cambio !== null)
                                 <br><span class="text-muted small">Paga con ${{ number_format($pedido->paga_con, 2) }}</span>
                                 <br><strong>Llevar ${{ number_format($pedido->cambio, 2) }} de cambio</strong>
-                            @elseif ($pedido->tipo_entrega === 'domicilio' && $pedido->metodo_pago === 'efectivo')
+                            @elseif ($pedido->tipo_entrega === 'domicilio')
                                 <br><span class="text-muted small">Paga con el monto exacto</span>
                             @endif
                         </dd>

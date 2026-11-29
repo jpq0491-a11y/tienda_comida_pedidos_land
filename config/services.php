@@ -35,10 +35,4 @@ return [
         ],
     ],
 
-    // Pago en línea (app/Services/MercadoPago.php). El token va en el .env, nunca en el código ni en git.
-    // En desarrollo es el Access Token de una cuenta de prueba (vendedor): no mueve dinero real.
-    'mercadopago' => [
-        'access_token' => env('MERCADOPAGO_ACCESS_TOKEN'),
-    ],
-
 ];

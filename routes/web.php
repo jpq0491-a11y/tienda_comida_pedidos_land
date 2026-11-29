@@ -7,7 +7,6 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MisPedidosController;
-use App\Http\Controllers\PagoController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\TicketPedidoController;
@@ -31,9 +30,6 @@ Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.c
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 // {pedido:folio}: Laravel busca el pedido por su folio en lugar del id (404 si no existe)
 Route::get('/pedido/{pedido:folio}', [CheckoutController::class, 'confirmacion'])->name('pedido.confirmacion');
-// Pago con Mercado Pago: ir a su página de pago y regresar de ella (también para invitados)
-Route::get('/pedido/{pedido:folio}/pago', [PagoController::class, 'iniciar'])->name('pago.iniciar');
-Route::get('/pedido/{pedido:folio}/pago/regreso', [PagoController::class, 'regreso'])->name('pago.regreso');
 
 // Historial del cliente con cuenta: sin sesión, el middleware auth lo manda al login
 // y después de entrar regresa aquí (redirect()->intended en LoginResponse)

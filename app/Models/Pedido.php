@@ -23,12 +23,6 @@ class Pedido extends Model
     // Estados finales: el pedido ya se cerró
     public const ESTADOS_REALIZADOS = ['entregado', 'cancelado'];
 
-    // Formas de pago: valor en la BD => texto para el cliente
-    public const METODOS_PAGO = [
-        'efectivo' => 'Efectivo',
-        'mercado_pago' => 'Mercado Pago',
-    ];
-
     protected $fillable = [
         'folio',
         'user_id',
@@ -45,8 +39,6 @@ class Pedido extends Model
         'longitud',
         'distancia_km',
         'metodo_pago',
-        'pago_id',
-        'pagado_at',
         'paga_con',
         'costo_envio',
         'total',
@@ -63,17 +55,7 @@ class Pedido extends Model
             'paga_con' => 'decimal:2',
             'costo_envio' => 'decimal:2',
             'total' => 'decimal:2',
-            'pagado_at' => 'datetime',
         ];
-    }
-
-    /**
-     * true si eligió Mercado Pago y todavía no se aprueba el pago: $pedido->espera_pago.
-     * Con efectivo no hay nada que esperar en línea: se paga al recoger o al recibir.
-     */
-    protected function esperaPago(): Attribute
-    {
-        return Attribute::get(fn () => $this->metodo_pago === 'mercado_pago' && $this->pagado_at === null);
     }
 
     /**

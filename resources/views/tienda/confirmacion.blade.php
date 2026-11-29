@@ -7,20 +7,6 @@
                 <p class="text-body-secondary mb-0">Hecho el {{ $pedido->created_at->format('d/m/Y \a \l\a\s H:i') }}</p>
             </div>
 
-            {{-- Eligió Mercado Pago y no ha pagado (canceló, se rechazó la tarjeta o cerró la página):
-                 puede volver a intentarlo. El pedido se prepara hasta que se apruebe el pago --}}
-            @if ($pedido->espera_pago)
-                <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3 mx-auto mb-4" style="max-width: 52rem;">
-                    <span>
-                        <i class="bi bi-exclamation-triangle me-1"></i>
-                        <strong>Falta pagar tu pedido.</strong> Lo preparamos en cuanto se apruebe el pago.
-                    </span>
-                    <a class="btn btn-tienda" href="{{ route('pago.iniciar', $pedido) }}">
-                        <i class="bi bi-credit-card me-1"></i>Pagar ahora con Mercado Pago
-                    </a>
-                </div>
-            @endif
-
             <div class="row g-4 justify-content-center">
                 {{-- Entrega y pago --}}
                 <div class="col-lg-5">
@@ -48,21 +34,17 @@
                                     <br><span class="text-body-secondary small">Referencia: {{ $pedido->referencia }}</span>
                                 @endif
                             </p>
-                            @if ($pedido->metodo_pago === 'mercado_pago')
-                                @include('tienda._pago-mercado-pago')
-                            @else
-                                <p class="mb-3">
-                                    <i class="bi bi-cash-coin text-tienda me-1"></i>
-                                    <strong>Pago en efectivo</strong> al recibir tu pedido.
-                                    @if ($pedido->cambio !== null)
-                                        <br><span class="text-body-secondary small">
-                                            Pagas con ${{ number_format($pedido->paga_con, 2) }}, tu cambio: ${{ number_format($pedido->cambio, 2) }}
-                                        </span>
-                                    @else
-                                        <br><span class="text-body-secondary small">Pagas con el monto exacto.</span>
-                                    @endif
-                                </p>
-                            @endif
+                            <p class="mb-3">
+                                <i class="bi bi-cash-coin text-tienda me-1"></i>
+                                <strong>Pago en efectivo</strong> al recibir tu pedido.
+                                @if ($pedido->cambio !== null)
+                                    <br><span class="text-body-secondary small">
+                                        Pagas con ${{ number_format($pedido->paga_con, 2) }}, tu cambio: ${{ number_format($pedido->cambio, 2) }}
+                                    </span>
+                                @else
+                                    <br><span class="text-body-secondary small">Pagas con el monto exacto.</span>
+                                @endif
+                            </p>
                             <p class="mb-0 text-body-secondary small">
                                 ¿Dudas? Llama a {{ $pedido->sucursal->nombre }}: {{ $pedido->sucursal->telefono }}
                             </p>
@@ -73,14 +55,10 @@
                                 <br><span class="text-body-secondary small">{{ $pedido->sucursal->nombre }}: {{ $pedido->sucursal->direccion }}</span>
                                 <br><span class="text-body-secondary small">Tel. {{ $pedido->sucursal->telefono }}</span>
                             </p>
-                            @if ($pedido->metodo_pago === 'mercado_pago')
-                                @include('tienda._pago-mercado-pago')
-                            @else
-                                <p class="mb-0">
-                                    <i class="bi bi-cash-coin text-tienda me-1"></i>
-                                    <strong>Pago en efectivo</strong> al recoger tu pedido.
-                                </p>
-                            @endif
+                            <p class="mb-0">
+                                <i class="bi bi-cash-coin text-tienda me-1"></i>
+                                <strong>Pago en efectivo</strong> al recoger tu pedido.
+                            </p>
                         @endif
                         @if ($pedido->notas)
                             <p class="mt-3 mb-0">

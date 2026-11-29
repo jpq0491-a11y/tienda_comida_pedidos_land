@@ -34,8 +34,8 @@
                 </div>
                 <div class="col-md-4">
                     <span class="icono-paso"><i class="bi bi-cash-coin"></i></span>
-                    <h5 class="fw-bolder mt-3">3. Paga como prefieras</h5>
-                    <p class="text-body-secondary mb-0">En efectivo al recoger o al recibir en la obra, o en línea con Mercado Pago.</p>
+                    <h5 class="fw-bolder mt-3">3. Paga en efectivo</h5>
+                    <p class="text-body-secondary mb-0">Pagas al recoger o al recibir tu material en la obra.</p>
                 </div>
             </div>
         </div>

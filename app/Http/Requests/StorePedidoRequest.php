@@ -2,13 +2,11 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Pedido;
 use App\Models\Sucursal;
 use App\Services\CalculadoraDistancia;
 use App\Services\CalculadoraFlete;
 use App\Services\Carrito;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
@@ -28,17 +26,6 @@ class StorePedidoRequest extends FormRequest
         return true;
     }
 
-    /**
-     * Antes de validar: si no llega la forma de pago, es efectivo (la única que había antes de Mercado Pago).
-     * El formulario del checkout siempre la manda; esto es para peticiones viejas o hechas a mano.
-     */
-    protected function prepareForValidation(): void
-    {
-        if (! $this->has('metodo_pago')) {
-            $this->merge(['metodo_pago' => 'efectivo']);
-        }
-    }
-
     public function rules(): array
     {
         return [
@@ -55,12 +42,9 @@ class StorePedidoRequest extends FormRequest
             // Vienen de inputs hidden que llena el mapa
             'latitud' => ['exclude_unless:tipo_entrega,domicilio', 'required', 'numeric', 'between:-90,90'],
             'longitud' => ['exclude_unless:tipo_entrega,domicilio', 'required', 'numeric', 'between:-180,180'],
-            'metodo_pago' => ['required', Rule::in(array_keys(Pedido::METODOS_PAGO))],
-            // Solo a domicilio y en efectivo (con Mercado Pago no hay cambio que llevar).
             // Opcional: vacío quiere decir que paga con el monto exacto.
             // Que alcance para productos + flete se revisa en after(): el flete depende de la ubicación
-            'paga_con' => ['exclude_unless:tipo_entrega,domicilio', 'exclude_unless:metodo_pago,efectivo',
-                'nullable', 'numeric', 'decimal:0,2', 'max:99999'],
+            'paga_con' => ['exclude_unless:tipo_entrega,domicilio', 'nullable', 'numeric', 'decimal:0,2', 'max:99999'],
             'notas' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -74,8 +58,6 @@ class StorePedidoRequest extends FormRequest
             'telefono.digits' => 'El teléfono debe tener exactamente 10 dígitos, sin espacios ni guiones.',
             'tipo_entrega.required' => 'Elige si recoges en planta o te lo llevamos a tu obra.',
             'tipo_entrega.in' => 'Elige una forma de entrega válida.',
-            'metodo_pago.required' => 'Elige cómo quieres pagar.',
-            'metodo_pago.in' => 'Elige una forma de pago válida.',
             'calle.required' => 'Escribe la calle.',
             'calle.max' => 'La calle no puede tener más de 150 caracteres.',
             'numero_exterior.required' => 'Escribe el número exterior (o S/N si no tiene).',
@@ -139,8 +121,7 @@ class StorePedidoRequest extends FormRequest
                 }
 
                 $totalConFlete = $this->total() + app(CalculadoraFlete::class)->costo($kilometros);
-                if ($this->input('metodo_pago') === 'efectivo'
-                    && filled($this->input('paga_con')) && ! $validator->errors()->has('paga_con')
+                if (filled($this->input('paga_con')) && ! $validator->errors()->has('paga_con')
                     && (float) $this->input('paga_con') < $totalConFlete) {
                     $validator->errors()->add('paga_con', 'Debes pagar con al menos el total con flete ($'
                         .number_format($totalConFlete, 2).').');
