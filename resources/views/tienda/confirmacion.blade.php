@@ -51,7 +51,7 @@
                         @else
                             <p class="mb-3">
                                 <i class="bi bi-shop text-tienda me-1"></i>
-                                <strong>Recoger en sucursal</strong>
+                                <strong>Recoger en planta</strong>
                                 <br><span class="text-body-secondary small">{{ $pedido->sucursal->nombre }}: {{ $pedido->sucursal->direccion }}</span>
                                 <br><span class="text-body-secondary small">Tel. {{ $pedido->sucursal->telefono }}</span>
                             </p>
@@ -105,7 +105,7 @@
                         <i class="bi bi-file-earmark-pdf"></i> Descargar ticket
                     </a>
                 @endcan
-                <a class="btn btn-tienda" href="{{ route('menu') }}">Volver al menú</a>
+                <a class="btn btn-tienda" href="{{ route('catalogo') }}">Volver al catálogo</a>
             </div>
         </div>
     </section>

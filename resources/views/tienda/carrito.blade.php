@@ -7,7 +7,7 @@
                 <div class="text-center bg-white rounded-3 p-5">
                     <i class="bi bi-cart-x display-4 text-tienda"></i>
                     <p class="lead mt-3">Tu carrito está vacío.</p>
-                    <a class="btn btn-tienda" href="{{ route('menu') }}">Ver menú</a>
+                    <a class="btn btn-tienda" href="{{ route('catalogo') }}">Ver catálogo</a>
                 </div>
             @else
                 <div class="row g-4">
@@ -75,7 +75,7 @@
                                 <span class="precio">${{ number_format($total, 2) }}</span>
                             </div>
                             <a class="btn btn-tienda w-100 mb-2" href="{{ route('checkout.create') }}">Continuar con el pedido</a>
-                            <a class="btn btn-outline-tienda w-100" href="{{ route('menu') }}">Seguir comprando</a>
+                            <a class="btn btn-outline-tienda w-100" href="{{ route('catalogo') }}">Seguir comprando</a>
                         </div>
                     </div>
                 </div>

@@ -101,7 +101,7 @@ test('el cliente ve su nombre, mis pedidos y cerrar sesión en la navbar', funct
     $cliente = User::factory()->create(['name' => 'Ana López']);
 
     // Cuando
-    $respuesta = $this->actingAs($cliente)->get(route('menu'));
+    $respuesta = $this->actingAs($cliente)->get(route('catalogo'));
 
     // Entonces
     $respuesta->assertOk()

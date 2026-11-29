@@ -7,7 +7,7 @@
                 <div class="bg-white rounded-3 p-5 text-center">
                     <i class="bi bi-bag display-4 text-body-secondary"></i>
                     <p class="mt-3 mb-4">Todavía no tienes pedidos con tu cuenta.</p>
-                    <a class="btn btn-tienda" href="{{ route('menu') }}">Ver el menú</a>
+                    <a class="btn btn-tienda" href="{{ route('catalogo') }}">Ver el catálogo</a>
                 </div>
             @else
                 <div class="bg-white rounded-3 p-3 p-md-4">
@@ -29,7 +29,7 @@
                                     <tr>
                                         <td class="fw-semibold text-nowrap">{{ $pedido->folio }}</td>
                                         <td class="text-nowrap">{{ $pedido->created_at->format('d/m/Y H:i') }}</td>
-                                        {{-- Resumen: "2 × Taco, 1 × Agua". Los productos ya vienen cargados (with en el controlador) --}}
+                                        {{-- Resumen: "500 × Block hueco, 2 × Brocal". Los productos ya vienen cargados (with en el controlador) --}}
                                         <td class="small">
                                             {{ $pedido->productos->map(fn ($producto) => $producto->pivot->cantidad.' × '.$producto->nombre)->join(', ') }}
                                         </td>

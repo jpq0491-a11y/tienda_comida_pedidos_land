@@ -10,9 +10,9 @@
 return [
 
     'horario' => [
-        'Lunes a viernes' => '9:00 a 21:00',
-        'Sábado' => '10:00 a 22:00',
-        'Domingo' => '10:00 a 18:00',
+        'Lunes a viernes' => '7:00 a 17:00',
+        'Sábado' => '7:00 a 14:00',
+        'Domingo' => 'Cerrado',
     ],
 
     // Cuántas piezas de un mismo producto se pueden tener en el carrito

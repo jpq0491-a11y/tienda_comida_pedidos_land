@@ -69,7 +69,7 @@
                                     <input class="form-check-input @error('tipo_entrega') is-invalid @enderror" type="radio"
                                         name="tipo_entrega" id="entrega-recoger" value="recoger" @checked(! $esDomicilio)>
                                     <label class="form-check-label" for="entrega-recoger">
-                                        <i class="bi bi-shop text-tienda me-1"></i><strong>Recoger en sucursal</strong>
+                                        <i class="bi bi-shop text-tienda me-1"></i><strong>Recoger en planta</strong>
                                         @if ($sucursal)
                                             <br><span class="text-body-secondary small">{{ $sucursal->nombre }}: {{ $sucursal->direccion }}</span>
                                         @endif
@@ -167,7 +167,7 @@
                                     <div class="form-text">
                                         Haz clic en el mapa donde entregamos (puedes arrastrar el marcador para ajustarlo).
                                         @if ($sucursal)
-                                            El círculo es nuestra zona de entrega: hasta {{ $sucursal->radio_entrega_km }} km de la sucursal.
+                                            El círculo es nuestra zona de entrega: hasta {{ $sucursal->radio_entrega_km }} km de la planta.
                                         @endif
                                     </div>
                                     <p id="aviso-ubicacion" class="small mt-1 mb-0" aria-live="polite"></p>

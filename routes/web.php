@@ -1,11 +1,11 @@
 <?php
 
 use App\Http\Controllers\CarritoController;
+use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\InicioController;
-use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MisPedidosController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProductoController;
@@ -16,8 +16,8 @@ use Illuminate\Support\Facades\Route;
 // se conserva el nombre 'home' porque el starter kit redirige a esa ruta
 Route::get('/', InicioController::class)->name('home');
 
-// Menú público agrupado por categoría
-Route::get('/menu', MenuController::class)->name('menu');
+// Catálogo público agrupado por categoría
+Route::get('/catalogo', CatalogoController::class)->name('catalogo');
 
 // Carrito de invitado (se guarda en la sesión)
 Route::get('/carrito', [CarritoController::class, 'index'])->name('carrito.index');

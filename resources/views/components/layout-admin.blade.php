@@ -15,7 +15,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
             <a class="navbar-brand" href="{{ route('admin.inicio') }}">
-                <i class="bi bi-shop"></i> {{ config('app.name') }}
+                <i class="bi bi-bricks"></i> {{ config('app.name') }}
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuAdmin"

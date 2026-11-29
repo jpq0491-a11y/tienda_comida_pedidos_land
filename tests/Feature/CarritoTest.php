@@ -57,11 +57,11 @@ test('el carrito quita los productos que se agotaron o se borraron', function ()
 
 test('un invitado agrega un producto y regresa a la página donde estaba', function () {
     // Cuando
-    $respuesta = $this->from(route('menu'))
+    $respuesta = $this->from(route('catalogo'))
         ->post(route('carrito.agregar', $this->taco), ['cantidad' => 2]);
 
     // Entonces
-    $respuesta->assertRedirect(route('menu'))
+    $respuesta->assertRedirect(route('catalogo'))
         ->assertSessionHas('exito')
         ->assertSessionHas('carrito', [$this->taco->id => 2]);
 });
@@ -117,7 +117,7 @@ test('no se agrega con una cantidad inválida', function ($cantidad) {
 
 test('el error de validación se muestra en la página', function () {
     // Cuando
-    $respuesta = $this->from(route('menu'))->followingRedirects()
+    $respuesta = $this->from(route('catalogo'))->followingRedirects()
         ->post(route('carrito.agregar', $this->taco), ['cantidad' => 0]);
 
     // Entonces
@@ -137,7 +137,7 @@ test('el botón de agregar solo aparece en productos disponibles', function () {
     $agotado = Producto::factory()->create(['disponible' => false]);
 
     // Cuando
-    $respuesta = $this->get(route('menu'));
+    $respuesta = $this->get(route('catalogo'));
 
     // Entonces
     $respuesta->assertOk()
@@ -201,7 +201,7 @@ test('un invitado quita un producto y los demás se quedan', function () {
 /* ---------- Contador de la navbar ---------- */
 
 test('el contador no aparece con el carrito vacío', function () {
-    $this->get(route('menu'))->assertOk()->assertDontSee('productos en el carrito');
+    $this->get(route('catalogo'))->assertOk()->assertDontSee('productos en el carrito');
 });
 
 test('el contador suma las piezas de todos los productos', function () {
@@ -221,11 +221,11 @@ test('el contador se actualiza al agregar y al quitar', function () {
     $this->post(route('carrito.agregar', $this->taco), ['cantidad' => 4]);
 
     // Entonces
-    $this->get(route('menu'))->assertSeeInOrder(['Carrito', '4', 'productos en el carrito']);
+    $this->get(route('catalogo'))->assertSeeInOrder(['Carrito', '4', 'productos en el carrito']);
 
     // Cuando quita
     $this->delete(route('carrito.quitar', $this->taco));
 
     // Entonces
-    $this->get(route('menu'))->assertDontSee('productos en el carrito');
+    $this->get(route('catalogo'))->assertDontSee('productos en el carrito');
 });

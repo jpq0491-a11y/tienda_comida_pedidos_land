@@ -1,19 +1,19 @@
 /*
- * Estilos propios de la tienda pública (Sabor de Casa).
+ * Estilos propios de la tienda pública (Construblock).
  * Se carga DESPUÉS de Bootstrap en layout-tienda para poder sobrescribirlo.
  * El panel admin no usa este archivo.
  */
 
 /* Colores del negocio: se cambian aquí y se aplican en toda la tienda */
 :root {
-    --tienda-primario: #b5452a;        /* terracota */
-    --tienda-primario-oscuro: #8f3520;
-    --tienda-acento: #f2a541;          /* mostaza */
-    --tienda-crema: #fbf6ef;
-    --tienda-cafe: #2b1d16;
+    --tienda-primario: #e0701b;        /* naranja del casco del logo */
+    --tienda-primario-oscuro: #b5560f;
+    --tienda-acento: #f5c12e;          /* amarillo */
+    --tienda-crema: #f4f4f1;          /* gris claro */
+    --tienda-cafe: #2e3236;           /* gris concreto oscuro */
 }
 
-/* Fondo general crema en lugar de blanco */
+/* Fondo general gris claro en lugar de blanco (la variable conserva el nombre --tienda-crema) */
 body {
     background-color: var(--tienda-crema);
 }
@@ -39,7 +39,7 @@ body {
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: var(--tienda-primario-oscuro);
     --bs-btn-active-border-color: var(--tienda-primario-oscuro);
-    --bs-btn-focus-shadow-rgb: 181, 69, 42;
+    --bs-btn-focus-shadow-rgb: 224, 112, 27;
 }
 
 .btn-outline-tienda {
@@ -51,7 +51,7 @@ body {
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: var(--tienda-primario-oscuro);
     --bs-btn-active-border-color: var(--tienda-primario-oscuro);
-    --bs-btn-focus-shadow-rgb: 181, 69, 42;
+    --bs-btn-focus-shadow-rgb: 224, 112, 27;
 }
 
 /* ---------- Navbar ---------- */
@@ -80,7 +80,7 @@ section[id] {
    url('../images/hero.jpg') center / cover no-repeat */
 .hero-tienda {
     background:
-        linear-gradient(rgba(43, 29, 22, 0.75), rgba(43, 29, 22, 0.85)),
+        linear-gradient(rgba(46, 50, 54, 0.75), rgba(46, 50, 54, 0.88)),
         radial-gradient(circle at 20% 30%, var(--tienda-acento), transparent 45%),
         radial-gradient(circle at 80% 70%, var(--tienda-primario), transparent 50%),
         var(--tienda-cafe);
@@ -98,7 +98,7 @@ section[id] {
     width: 5rem;
     height: 5rem;
     border-radius: 50%;
-    background-color: rgba(181, 69, 42, 0.1);
+    background-color: rgba(224, 112, 27, 0.1);
     color: var(--tienda-primario);
     font-size: 2.25rem;
 }
@@ -123,7 +123,7 @@ section[id] {
 }
 
 .tarjeta-producto .sin-imagen {
-    background-color: rgba(242, 165, 65, 0.2);
+    background-color: rgba(245, 193, 46, 0.25);
     color: var(--tienda-primario);
 }
 

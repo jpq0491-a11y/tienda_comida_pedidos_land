@@ -9,7 +9,7 @@
 </div>
 
 <div class="mb-3">
-    <label for="orden" class="form-label">Orden en el menú</label>
+    <label for="orden" class="form-label">Orden en el catálogo</label>
     <input type="number" id="orden" name="orden" class="form-control @error('orden') is-invalid @enderror"
         value="{{ old('orden', $categoria->orden) }}" min="0" required>
     <div class="form-text">Las categorías se muestran de menor a mayor.</div>

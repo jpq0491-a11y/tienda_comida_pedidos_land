@@ -30,7 +30,7 @@ class CheckoutController extends Controller
         // Sin productos no hay nada que pedir
         if ($lineas->isEmpty()) {
             return redirect()->route('carrito.index')
-                ->with('error', 'Tu carrito está vacío. Agrega platillos antes de hacer tu pedido.');
+                ->with('error', 'Tu carrito está vacío. Agrega productos antes de hacer tu pedido.');
         }
 
         // Cliente con cuenta: el nombre sale de su cuenta, el teléfono de su último pedido
@@ -58,7 +58,7 @@ class CheckoutController extends Controller
 
         if ($lineas->isEmpty()) {
             return redirect()->route('carrito.index')
-                ->with('error', 'Tu carrito está vacío. Agrega platillos antes de hacer tu pedido.');
+                ->with('error', 'Tu carrito está vacío. Agrega productos antes de hacer tu pedido.');
         }
 
         // Si algo se agotó mientras llenaba el formulario, el total cambió: que lo revise antes de pedir
@@ -173,13 +173,13 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Folio corto y difícil de adivinar, por ejemplo SC-7K2M9QXA ("SC" de Sabor de Casa).
+     * Folio corto y difícil de adivinar, por ejemplo CB-7K2M9QXA ("CB" de Construblock).
      * Se usará en la URL de la página de confirmación.
      */
     private function generarFolio(): string
     {
         do {
-            $folio = 'SC-'.Str::upper(Str::random(8));
+            $folio = 'CB-'.Str::upper(Str::random(8));
         } while (Pedido::where('folio', $folio)->exists());
 
         return $folio;

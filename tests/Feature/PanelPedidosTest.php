@@ -58,7 +58,7 @@ test('un usuario que no es admin recibe 403', function (string $metodo, string $
 test('la lista separa los pedidos por atender de los realizados', function () {
     // Dado: un pedido en cada estado
     foreach (['pendiente', 'preparando', 'en_camino', 'entregado', 'cancelado'] as $estado) {
-        Pedido::factory()->for($this->sucursal)->estado($estado)->create(['folio' => 'SC-'.strtoupper($estado)]);
+        Pedido::factory()->for($this->sucursal)->estado($estado)->create(['folio' => 'CB-'.strtoupper($estado)]);
     }
 
     // Cuando
@@ -67,9 +67,9 @@ test('la lista separa los pedidos por atender de los realizados', function () {
     // Entonces
     $respuesta->assertOk()
         ->assertViewHas('pendientes', fn ($pedidos) => $pedidos->pluck('folio')->sort()->values()->all()
-            === ['SC-EN_CAMINO', 'SC-PENDIENTE', 'SC-PREPARANDO'])
+            === ['CB-EN_CAMINO', 'CB-PENDIENTE', 'CB-PREPARANDO'])
         ->assertViewHas('realizados', fn ($pedidos) => $pedidos->pluck('folio')->sort()->values()->all()
-            === ['SC-CANCELADO', 'SC-ENTREGADO']);
+            === ['CB-CANCELADO', 'CB-ENTREGADO']);
 });
 
 test('los pendientes salen del más viejo al más nuevo y los realizados al revés', function () {
@@ -197,13 +197,13 @@ test('el detalle de un pedido para recoger no muestra dirección ni cambio', fun
 
     // Entonces
     $respuesta->assertOk()
-        ->assertSee('Recoge en sucursal')
+        ->assertSee('Recoge en planta')
         ->assertDontSee('Dirección')
         ->assertDontSee('Google Maps')
         ->assertDontSee('de cambio');
 });
 
-test('el detalle sigue mostrando un producto que se borró del menú', function () {
+test('el detalle sigue mostrando un producto que se borró del catálogo', function () {
     // Dado
     $pedido = Pedido::factory()->for($this->sucursal)->conProductos([$this->agua->id => 1])->create();
     $this->agua->delete();
@@ -214,7 +214,7 @@ test('el detalle sigue mostrando un producto que se borró del menú', function 
     // Entonces
     $respuesta->assertOk()
         ->assertSee('Agua de jamaica')
-        ->assertSee('Ya no está en el menú');
+        ->assertSee('Ya no está en el catálogo');
 });
 
 test('un pedido que no existe da 404', function () {
@@ -229,7 +229,7 @@ test('un pedido que no existe da 404', function () {
 
 test('el admin cambia el estado del pedido', function () {
     // Dado
-    $pedido = Pedido::factory()->for($this->sucursal)->create(['folio' => 'SC-ABC12345']);
+    $pedido = Pedido::factory()->for($this->sucursal)->create(['folio' => 'CB-ABC12345']);
 
     // Cuando
     $respuesta = $this->actingAs($this->admin)
@@ -237,7 +237,7 @@ test('el admin cambia el estado del pedido', function () {
 
     // Entonces
     $respuesta->assertRedirect(route('admin.pedidos.show', $pedido))
-        ->assertSessionHas('exito', 'El pedido SC-ABC12345 ahora está en camino.');
+        ->assertSessionHas('exito', 'El pedido CB-ABC12345 ahora está en camino.');
     $this->assertDatabaseHas('pedidos', ['id' => $pedido->id, 'estado' => 'en_camino']);
 });
 

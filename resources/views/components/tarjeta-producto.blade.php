@@ -1,7 +1,7 @@
 {{--
-    Tarjeta de un producto. Se usa en la landing (destacados) y en el menú.
+    Tarjeta de un producto. Se usa en la landing (destacados) y en el catálogo.
     - producto: el modelo Producto
-    - mostrarCategoria: en el menú no hace falta, porque la categoría ya es el título de la sección
+    - mostrarCategoria: en el catálogo no hace falta, porque la categoría ya es el título de la sección
 --}}
 @props([
     'producto',

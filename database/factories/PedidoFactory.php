@@ -24,8 +24,8 @@ class PedidoFactory extends Factory
     public function definition(): array
     {
         return [
-            // Mismo formato que el folio del checkout (SC- y 8 letras o números)
-            'folio' => 'SC-'.Str::upper(Str::random(8)),
+            // Mismo formato que el folio del checkout (CB- y 8 letras o números)
+            'folio' => 'CB-'.Str::upper(Str::random(8)),
             'sucursal_id' => Sucursal::factory(),
             'nombre_cliente' => fake()->name(),
             'telefono' => fake()->numerify('345#######'),

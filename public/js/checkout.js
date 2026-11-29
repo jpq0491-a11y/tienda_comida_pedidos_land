@@ -157,7 +157,7 @@
         // interactive: false para que los clics pasen al mapa y se pueda marcar dentro del círculo
         L.circle(ubicacionSucursal, {
             radius: radioKm * 1000,
-            color: '#b5452a',
+            color: '#e0701b',
             weight: 2,
             fillOpacity: 0.06,
             interactive: false,
@@ -166,7 +166,7 @@
         // (el diámetro). No se usa getBounds() del círculo: ese necesita que el mapa ya tenga vista.
         mapa.fitBounds(ubicacionSucursal.toBounds(radioKm * 2000));
 
-        L.circleMarker(ubicacionSucursal, { radius: 9, color: '#8f3520', fillColor: '#b5452a', fillOpacity: 1 })
+        L.circleMarker(ubicacionSucursal, { radius: 9, color: '#b5560f', fillColor: '#e0701b', fillOpacity: 1 })
             .addTo(mapa)
             .bindTooltip(contenedorMapa.dataset.sucursal);
 
@@ -207,9 +207,9 @@
 
         if (fueraDeZona) {
             avisar('Estás a ' + formatoKm.format(kilometros) + ' km: no llegamos hasta ahí (entregamos hasta '
-                + radioKm + ' km). Puedes elegir recoger tu pedido en la sucursal.', true);
+                + radioKm + ' km). Puedes elegir recoger tu pedido en la planta.', true);
         } else {
-            avisar('Estás a ' + formatoKm.format(kilometros) + ' km de la sucursal: ¡sí llegamos!', false, true);
+            avisar('Estás a ' + formatoKm.format(kilometros) + ' km de la planta: ¡sí llegamos!', false, true);
         }
 
         // Los inputs hidden no disparan el evento input: se guarda a mano

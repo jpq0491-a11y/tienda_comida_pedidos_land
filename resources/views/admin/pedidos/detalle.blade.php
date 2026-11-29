@@ -89,10 +89,10 @@
                                     target="_blank" rel="noopener">
                                     <i class="bi bi-geo-alt"></i> Ver en Google Maps
                                 </a>
-                                <br><span class="text-muted small">{{ number_format($pedido->distancia_km, 1) }} km en línea recta desde la sucursal</span>
+                                <br><span class="text-muted small">{{ number_format($pedido->distancia_km, 1) }} km en línea recta desde la planta</span>
                             </dd>
                         @else
-                            <dd class="col-sm-8"><i class="bi bi-bag"></i> Recoge en sucursal</dd>
+                            <dd class="col-sm-8"><i class="bi bi-bag"></i> Recoge en planta</dd>
                         @endif
 
                         <dt class="col-sm-4">Pago</dt>
@@ -135,7 +135,7 @@
                                         {{ $producto->nombre }}
                                         {{-- withTrashed() en la relación: el producto pudo haberse borrado después del pedido --}}
                                         @if ($producto->trashed())
-                                            <span class="badge text-bg-secondary">Ya no está en el menú</span>
+                                            <span class="badge text-bg-secondary">Ya no está en el catálogo</span>
                                         @endif
                                     </td>
                                     <td class="text-center">{{ $producto->pivot->cantidad }}</td>

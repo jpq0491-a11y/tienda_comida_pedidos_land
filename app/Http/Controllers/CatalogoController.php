@@ -6,9 +6,9 @@ use App\Models\Categoria;
 use Illuminate\View\View;
 
 /**
- * Controlador invokable: muestra el menú público agrupado por categoría.
+ * Controlador invokable: muestra el catálogo público agrupado por categoría.
  */
-class MenuController extends Controller
+class CatalogoController extends Controller
 {
     public function __invoke(): View
     {
@@ -23,6 +23,6 @@ class MenuController extends Controller
             ])
             ->get();
 
-        return view('tienda.menu', compact('categorias'));
+        return view('tienda.catalogo', compact('categorias'));
     }
 }

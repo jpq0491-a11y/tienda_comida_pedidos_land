@@ -53,7 +53,7 @@ test('el checkout muestra la entrega a domicilio y el mapa con la zona de entreg
     $respuesta->assertOk()
         ->assertSee('Entrega a domicilio')
         ->assertSee('¿Con cuánto pagas?')
-        ->assertSee('hasta 3 km de la sucursal')
+        ->assertSee('hasta 3 km de la planta')
         ->assertSee('data-latitud="20.5299754"', false)
         ->assertSee('data-radio-km="3"', false)
         ->assertSee('data-total="100"', false)
@@ -213,7 +213,7 @@ test('no se entrega fuera del radio de la sucursal', function () {
 
     // Entonces
     $respuesta->assertSessionHasErrors([
-        'latitud' => 'Tu ubicación está a 3.0 km y solo entregamos hasta 3 km. Puedes elegir recoger tu pedido en la sucursal.',
+        'latitud' => 'Tu ubicación está a 3.0 km y solo entregamos hasta 3 km. Puedes elegir recoger tu pedido en la planta.',
     ])->assertSessionHas('carrito', [$this->taco->id => 1]);
     expect(Pedido::count())->toBe(0);
     Mail::assertNothingOutgoing();
@@ -274,7 +274,7 @@ test('la confirmación muestra la dirección y el cambio', function () {
         ->assertSee('Av. Juárez 120 int. 4, col. Centro')
         ->assertSee('Referencia: Portón verde')
         ->assertSee('Pagas con $150.00, tu cambio: $50.00')
-        ->assertDontSee('Recoger en sucursal');
+        ->assertDontSee('Recoger en planta');
 });
 
 test('la confirmación sin "con cuánto paga" dice que paga con el monto exacto', function () {
@@ -304,7 +304,7 @@ test('el correo al administrador trae la dirección, la ubicación y el cambio',
         return str_contains($html, 'Av. Juárez 120 int. 4, col. Centro')
             && str_contains($html, 'Portón verde')
             && str_contains($html, 'query=20.548,-102.34')
-            && str_contains($html, '2.2 km en línea recta desde la sucursal')
+            && str_contains($html, '2.2 km en línea recta desde la planta')
             && str_contains($html, 'llevar $50.00 de cambio');
     });
 });

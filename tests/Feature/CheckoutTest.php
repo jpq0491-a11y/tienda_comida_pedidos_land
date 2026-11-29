@@ -61,7 +61,7 @@ test('un invitado hace un pedido y se guarda con sus productos', function () {
     // Entonces: el pedido tiene los datos del formulario y los que decide el servidor
     $pedido = Pedido::sole();
     expect($pedido)
-        ->folio->toMatch('/^SC-[A-Z0-9]{8}$/')
+        ->folio->toMatch('/^CB-[A-Z0-9]{8}$/')
         ->nombre_cliente->toBe('Ana López')
         ->telefono->toBe('5512345678')
         ->notas->toBe('Sin cebolla')
@@ -223,7 +223,7 @@ test('la confirmación solo se abre con el folio, no con el id', function () {
     $this->withSession(['carrito' => [$this->taco->id => 1]])->post(route('checkout.store'), $this->datos);
 
     // Cuando / Entonces
-    $this->get('/pedido/SC-NOEXISTE')->assertNotFound();
+    $this->get('/pedido/CB-NOEXISTE')->assertNotFound();
     $this->get('/pedido/'.Pedido::sole()->id)->assertNotFound();
 });
 

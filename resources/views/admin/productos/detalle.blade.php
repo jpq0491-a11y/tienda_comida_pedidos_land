@@ -36,7 +36,7 @@
                             @if ($producto->disponible)
                                 <span class="badge text-bg-success">Sí</span>
                             @else
-                                <span class="badge text-bg-secondary">No (aparece como agotado en el menú)</span>
+                                <span class="badge text-bg-secondary">No (aparece como agotado en el catálogo)</span>
                             @endif
                         </dd>
 

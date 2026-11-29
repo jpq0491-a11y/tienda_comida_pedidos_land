@@ -8,7 +8,7 @@
     <title>Ticket {{ $pedido->folio }}</title>
     <style>
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 12px; color: #222; }
-        h1 { font-size: 22px; margin: 0; color: #b5452a; }
+        h1 { font-size: 22px; margin: 0; color: #e0701b; }
         h2 { font-size: 14px; margin: 18px 0 6px; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
         .centro { text-align: center; }
         .derecha { text-align: right; }
@@ -53,7 +53,7 @@
                 </td>
             </tr>
         @else
-            <tr><td>Entrega</td><td>Recoger en sucursal</td></tr>
+            <tr><td>Entrega</td><td>Recoger en planta</td></tr>
             <tr><td>Pago</td><td>Efectivo al recoger</td></tr>
         @endif
         @if ($pedido->notas)

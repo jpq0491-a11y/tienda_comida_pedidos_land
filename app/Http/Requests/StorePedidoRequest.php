@@ -54,7 +54,7 @@ class StorePedidoRequest extends FormRequest
             'nombre_cliente.max' => 'El nombre no puede tener más de 100 caracteres.',
             'telefono.required' => 'Escribe tu teléfono.',
             'telefono.digits' => 'El teléfono debe tener exactamente 10 dígitos, sin espacios ni guiones.',
-            'tipo_entrega.required' => 'Elige si recoges en sucursal o te lo llevamos a domicilio.',
+            'tipo_entrega.required' => 'Elige si recoges en planta o te lo llevamos a tu obra.',
             'tipo_entrega.in' => 'Elige una forma de entrega válida.',
             'calle.required' => 'Escribe la calle.',
             'calle.max' => 'La calle no puede tener más de 150 caracteres.',
@@ -103,7 +103,7 @@ class StorePedidoRequest extends FormRequest
                 if ($kilometros > $sucursal->radio_entrega_km) {
                     $validator->errors()->add('latitud', 'Tu ubicación está a '.number_format($kilometros, 1)
                         .' km y solo entregamos hasta '.$sucursal->radio_entrega_km
-                        .' km. Puedes elegir recoger tu pedido en la sucursal.');
+                        .' km. Puedes elegir recoger tu pedido en la planta.');
                 }
             },
         ];

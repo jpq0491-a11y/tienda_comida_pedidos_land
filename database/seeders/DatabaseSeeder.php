@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
             'rol' => 'admin',
         ]);
 
-        // EtiquetaSeeder va antes que MenuSeeder porque el menú usa las etiquetas
+        // EtiquetaSeeder va antes que MenuSeeder porque el catálogo usa las etiquetas
         $this->call([
             SucursalSeeder::class,
             EtiquetaSeeder::class,

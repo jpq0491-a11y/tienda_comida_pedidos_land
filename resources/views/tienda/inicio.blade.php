@@ -3,12 +3,12 @@
     <header class="hero-tienda py-5">
         <div class="container px-4 px-lg-5 my-5">
             <div class="text-center text-white">
-                <h1 class="display-4 fw-bolder">Comida casera, <span>hecha al momento</span></h1>
+                <h1 class="display-4 fw-bolder">Blocks de concreto <span>hechos para durar</span></h1>
                 <p class="lead fw-normal text-white-50 mb-4">
-                    Pide en línea y recoge en sucursal o recíbelo en tu casa.
+                    Venta directa de fábrica, sin intermediarios. Pide en línea y recoge en el patio o te lo llevamos a tu obra.
                 </p>
                 <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                    <a class="btn btn-tienda btn-lg px-4" href="{{ route('menu') }}">Ver menú</a>
+                    <a class="btn btn-tienda btn-lg px-4" href="{{ route('catalogo') }}">Ver catálogo</a>
                     <a class="btn btn-outline-light btn-lg px-4" href="#como-pedir">¿Cómo pedir?</a>
                 </div>
             </div>
@@ -22,30 +22,30 @@
             <div class="row g-4 text-center">
                 <div class="col-md-4">
                     <span class="icono-paso"><i class="bi bi-basket"></i></span>
-                    <h5 class="fw-bolder mt-3">1. Elige tus platillos</h5>
+                    <h5 class="fw-bolder mt-3">1. Elige tus productos</h5>
                     <p class="text-body-secondary mb-0">Agrégalos al carrito, no necesitas crear una cuenta.</p>
                 </div>
                 <div class="col-md-4">
-                    <span class="icono-paso"><i class="bi bi-bicycle"></i></span>
-                    <h5 class="fw-bolder mt-3">2. Recoge o pide a domicilio</h5>
+                    <span class="icono-paso"><i class="bi bi-truck"></i></span>
+                    <h5 class="fw-bolder mt-3">2. Recoge o te lo llevamos</h5>
                     <p class="text-body-secondary mb-0">
-                        Entregamos hasta {{ $sucursal ? (float) $sucursal->radio_entrega_km : 3 }} km de la sucursal.
+                        Entregamos hasta {{ $sucursal ? (float) $sucursal->radio_entrega_km : 3 }} km del patio.
                     </p>
                 </div>
                 <div class="col-md-4">
                     <span class="icono-paso"><i class="bi bi-cash-coin"></i></span>
                     <h5 class="fw-bolder mt-3">3. Paga en efectivo</h5>
-                    <p class="text-body-secondary mb-0">Dinos con cuánto pagas y llevamos tu cambio.</p>
+                    <p class="text-body-secondary mb-0">Pagas al recoger o al recibir tu material en la obra.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- Productos destacados: si el menú está vacío no se muestra la sección --}}
+    {{-- Productos destacados: si el catálogo está vacío no se muestra la sección --}}
     @if ($destacados->isNotEmpty())
         <section id="destacados" class="py-5 bg-white">
             <div class="container px-4 px-lg-5">
-                <h2 class="fw-bolder text-center mb-5">Algunos de nuestros platillos</h2>
+                <h2 class="fw-bolder text-center mb-5">Algunos de nuestros productos</h2>
                 <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-sm-2 row-cols-xl-4 justify-content-center">
                     @foreach ($destacados as $producto)
                         <div class="col mb-5">
@@ -54,7 +54,7 @@
                     @endforeach
                 </div>
                 <div class="text-center">
-                    <a class="btn btn-outline-tienda" href="{{ route('menu') }}">Ver menú completo</a>
+                    <a class="btn btn-outline-tienda" href="{{ route('catalogo') }}">Ver catálogo completo</a>
                 </div>
             </div>
         </section>

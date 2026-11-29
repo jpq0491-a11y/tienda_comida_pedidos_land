@@ -1,7 +1,9 @@
 <nav class="navbar navbar-expand-lg navbar-tienda border-bottom sticky-top">
     <div class="container px-4 px-lg-5">
         <a class="navbar-brand fw-bolder" href="{{ route('home') }}">
-            <i class="bi bi-shop"></i> {{ config('app.name') }}
+            {{-- Logo de Construblock (public/images); alt vacío porque el nombre ya va escrito al lado --}}
+            <img src="{{ asset('images/logo-construblock.jpg') }}" alt="" height="40" class="me-1">
+            {{ config('app.name') }}
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuTienda"
@@ -17,9 +19,9 @@
                         href="{{ route('home') }}">Inicio</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('menu') ? 'active' : '' }}"
-                        @if (request()->routeIs('menu')) aria-current="page" @endif
-                        href="{{ route('menu') }}">Menú</a>
+                    <a class="nav-link {{ request()->routeIs('catalogo') ? 'active' : '' }}"
+                        @if (request()->routeIs('catalogo')) aria-current="page" @endif
+                        href="{{ route('catalogo') }}">Catálogo</a>
                 </li>
             </ul>
 

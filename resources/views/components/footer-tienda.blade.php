@@ -3,9 +3,9 @@
         <div class="row g-4">
             <div class="col-md-4">
                 <h5 class="text-white fw-bolder">
-                    <i class="bi bi-shop"></i> {{ config('app.name') }}
+                    <i class="bi bi-bricks"></i> {{ config('app.name') }}
                 </h5>
-                <p class="mb-0">Comida casera hecha al momento. Recoge en sucursal o pide a domicilio.</p>
+                <p class="mb-0">Blocks, tabicones, productos de concreto y piedra. Empresa del grupo URBA: venta directa de fábrica.</p>
             </div>
 
             <div class="col-md-4">
