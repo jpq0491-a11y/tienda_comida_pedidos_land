@@ -76,21 +76,8 @@
     </nav>
 
     <main class="container py-4">
-        {{-- Mensaje de éxito después de guardar, editar o borrar --}}
-        @if (session('exito'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('exito') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-            </div>
-        @endif
-
-        {{-- Mensaje cuando una acción no se pudo hacer (por ejemplo, borrar una categoría con productos) --}}
-        @if (session('error'))
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                {{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-            </div>
-        @endif
+        {{-- Éxito al guardar, editar o borrar; error si no se pudo (por ejemplo, borrar una categoría con productos) --}}
+        <x-alertas-flash />
 
         {{ $slot }}
     </main>

@@ -61,14 +61,8 @@
                                 <a href="{{ route('admin.productos.edit', $producto) }}" class="btn btn-sm btn-outline-secondary">
                                     <i class="bi bi-pencil"></i> Editar
                                 </a>
-                                <form action="{{ route('admin.productos.destroy', $producto) }}" method="POST" class="d-inline"
-                                    onsubmit="return confirm('¿Seguro que quieres borrar este producto?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-trash"></i> Borrar
-                                    </button>
-                                </form>
+                                <x-boton-borrar :action="route('admin.productos.destroy', $producto)"
+                                    mensaje="¿Seguro que quieres borrar este producto?" chico class="d-inline" />
                             </td>
                         </tr>
                     @empty
