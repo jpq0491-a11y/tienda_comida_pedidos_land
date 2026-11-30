@@ -5,6 +5,7 @@ use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\InicioAdminController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MisPedidosController;
 use App\Http\Controllers\PedidoController;
@@ -43,7 +44,7 @@ Route::middleware('auth')->group(function () {
 
 // Panel de administración: requiere sesión iniciada y pasar el Gate 'administrar'
 Route::middleware(['auth', 'can:administrar'])->prefix('admin')->name('admin.')->group(function () {
-    Route::view('/', 'admin.inicio')->name('inicio');
+    Route::get('/', InicioAdminController::class)->name('inicio');
     Route::resource('categorias', CategoriaController::class)->except('show');
     // CRUD completo (con show), como pide la rúbrica
     Route::resource('productos', ProductoController::class);

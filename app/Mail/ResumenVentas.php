@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Pedido;
+use App\Services\ReporteVentas;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -11,7 +12,6 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Collection as ColeccionSimple;
 
 /**
  * Resumen de ventas de un día para los administradores.
@@ -41,53 +41,36 @@ class ResumenVentas extends Mailable implements ShouldQueue
     {
         return new Envelope(
             subject: 'Resumen de ventas del '.$this->fecha->format('d/m/Y')
-                .': $'.number_format($this->vendidos()->sum('total'), 2),
+                .': $'.number_format($this->reporte()->totalVendido(), 2),
         );
     }
 
     /**
-     * Las cuentas se hacen aquí y se pasan a la vista con "with".
+     * Las cuentas las hace ReporteVentas (la misma clase que usa el panel) y se pasan a la vista con "with".
      * Los cancelados no suman a las ventas: solo se cuentan.
      */
     public function content(): Content
     {
-        $vendidos = $this->vendidos();
+        $reporte = $this->reporte();
 
         return new Content(
             markdown: 'correos.resumen-ventas',
             with: [
-                'vendidos' => $vendidos,
-                'cancelados' => $this->pedidos->where('estado', 'cancelado')->count(),
-                'totalVendido' => $vendidos->sum('total'),
-                'totalFlete' => $vendidos->sum('costo_envio'),
-                'aDomicilio' => $vendidos->where('tipo_entrega', 'domicilio')->count(),
-                'productos' => $this->productosVendidos($vendidos),
+                'vendidos' => $reporte->vendidos(),
+                'cancelados' => $reporte->cancelados(),
+                'totalVendido' => $reporte->totalVendido(),
+                'totalFlete' => $reporte->totalFlete(),
+                'aDomicilio' => $reporte->aDomicilio(),
+                'productos' => $reporte->productos(),
             ],
         );
     }
 
-    private function vendidos(): Collection
+    private function reporte(): ReporteVentas
     {
-        return $this->pedidos->where('estado', '!=', 'cancelado');
-    }
+        // Los pedidos ya vienen del comando: aquí no se vuelve a consultar la base de datos
+        [$desde, $hasta] = ReporteVentas::rango('dia', $this->fecha);
 
-    /**
-     * Cada producto con la cantidad e importe vendidos en el día, de mayor a menor importe.
-     * Se arma con los datos guardados en el pedido (pivot), no con el precio actual del producto.
-     *
-     * @return ColeccionSimple<int, array{nombre: string, unidad: string, cantidad: int, importe: float}>
-     */
-    private function productosVendidos(Collection $vendidos): ColeccionSimple
-    {
-        return $vendidos->flatMap->productos
-            ->groupBy('id')
-            ->map(fn ($renglones) => [
-                'nombre' => $renglones->first()->nombre,
-                'unidad' => $renglones->first()->unidad_texto,
-                'cantidad' => $renglones->sum('pivot.cantidad'),
-                'importe' => $renglones->sum('pivot.subtotal'),
-            ])
-            ->sortByDesc('importe')
-            ->values();
+        return new ReporteVentas('dia', $desde, $hasta, $this->pedidos);
     }
 }

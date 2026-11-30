@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Mail\ResumenVentas;
-use App\Models\Pedido;
 use App\Models\User;
+use App\Services\ReporteVentas;
 use Carbon\CarbonImmutable;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Console\Command;
@@ -46,8 +46,8 @@ class ResumenVentasDiario extends Command
         }
 
         // Todos los pedidos del día, también los cancelados: el correo los cuenta aparte.
-        // whereDate compara solo la fecha de created_at (en la zona horaria de config/app.php)
-        $pedidos = Pedido::whereDate('created_at', $fecha)->with('productos')->oldest('id')->get();
+        // Misma consulta que el inicio del panel (de 00:00 a 23:59 en la zona horaria de config/app.php)
+        $pedidos = ReporteVentas::del('dia', $fecha)->pedidos;
 
         // Se manda aunque no haya pedidos: así el admin sabe que el resumen sí corrió.
         // ResumenVentas va en cola, igual que los correos del pedido
