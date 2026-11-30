@@ -125,6 +125,12 @@ class CheckoutController extends Controller
         // El pedido ya está guardado: se vacía el carrito
         session()->forget('carrito');
 
+        // El invitado no tiene cuenta: su folio queda en la sesión para que pueda bajar su ticket
+        // desde este navegador (PedidoPolicy@view). Se pierde al cerrar el navegador o la sesión.
+        if ($userId === null) {
+            session()->push('pedidos_invitado', $pedido->folio);
+        }
+
         $this->avisarAdministradores($pedido);
         $this->avisarPorTelegram($pedido);
         $this->confirmarAlCliente($pedido);

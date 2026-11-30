@@ -33,15 +33,15 @@ Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.c
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 // {pedido:folio}: Laravel busca el pedido por su folio en lugar del id (404 si no existe)
 Route::get('/pedido/{pedido:folio}', [CheckoutController::class, 'confirmacion'])->name('pedido.confirmacion');
+// Ticket en PDF: fuera del grupo auth porque el invitado también baja el suyo (desde su misma sesión).
+// El permiso lo revisa el controlador con PedidoPolicy: dueño, admin o invitado con el folio en su sesión
+Route::get('/pedido/{pedido:folio}/ticket', TicketPedidoController::class)->name('pedido.ticket');
 
 // Historial del cliente con cuenta: sin sesión, el middleware auth lo manda al login
 // y después de entrar regresa aquí (redirect()->intended en LoginResponse)
 Route::middleware('auth')->group(function () {
     Route::get('/mis-pedidos', [MisPedidosController::class, 'index'])->name('mis-pedidos.index');
     Route::get('/mis-pedidos/{pedido}', [MisPedidosController::class, 'show'])->name('mis-pedidos.show');
-
-    // Ticket en PDF: lo descargan el dueño del pedido y el admin (el controlador revisa PedidoPolicy)
-    Route::get('/pedido/{pedido:folio}/ticket', TicketPedidoController::class)->name('pedido.ticket');
 });
 
 // Panel de administración: requiere sesión iniciada y pasar el Gate 'administrar'

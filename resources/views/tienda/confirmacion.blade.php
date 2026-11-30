@@ -106,7 +106,7 @@
                         <i class="bi bi-receipt"></i> Mis pedidos
                     </a>
                 @endif
-                {{-- Ticket en PDF: solo para el dueño del pedido o el admin (el invitado no tiene cuenta) --}}
+                {{-- Ticket en PDF: para el dueño, el admin o el invitado que hizo el pedido en este navegador (PedidoPolicy) --}}
                 @can('view', $pedido)
                     <a class="btn btn-outline-tienda" href="{{ route('pedido.ticket', $pedido) }}">
                         <i class="bi bi-file-earmark-pdf"></i> Descargar ticket

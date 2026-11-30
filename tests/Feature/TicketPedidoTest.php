@@ -7,7 +7,7 @@ use App\Models\User;
 
 /*
 | Pruebas del ticket del pedido en PDF (TicketPedidoController + vista pdf/ticket-pedido).
-| Lo descargan el dueño del pedido y el admin (PedidoPolicy@view), igual que ver el pedido.
+| Lo descargan el dueño del pedido, el admin y el invitado que hizo el pedido en ese navegador (PedidoPolicy@view).
 | RefreshDatabase ya viene de tests/Pest.php.
 */
 
@@ -48,12 +48,51 @@ test('un cliente no descarga el ticket de otro (403)', function () {
     $respuesta->assertForbidden();
 });
 
-test('un invitado es mandado al login', function () {
-    // Cuando
-    $respuesta = $this->get(route('pedido.ticket', $this->pedido));
+test('un invitado no descarga el ticket de un pedido con cuenta (403)', function () {
+    // Cuando: aunque tenga el folio, el pedido es de una cuenta
+    $respuesta = $this->withSession(['pedidos_invitado' => [$this->pedido->folio]])
+        ->get(route('pedido.ticket', $this->pedido));
 
     // Entonces
-    $respuesta->assertRedirect(route('login'));
+    $respuesta->assertForbidden();
+});
+
+/* ---------- Invitado: solo desde el navegador donde hizo el pedido ---------- */
+
+test('el invitado que hace un pedido ve el botón y descarga su ticket', function () {
+    // Dado: compra sin cuenta
+    $producto = Producto::factory()->create();
+    $this->withSession(['carrito' => [$producto->id => 2]])
+        ->post(route('checkout.store'), ['nombre_cliente' => 'Invitado', 'telefono' => '3481234567', 'tipo_entrega' => 'recoger']);
+    $pedido = Pedido::latest('id')->first();
+
+    // Cuando / Entonces: su folio quedó en la sesión
+    expect($pedido->user_id)->toBeNull()
+        ->and(session('pedidos_invitado'))->toBe([$pedido->folio]);
+    $this->get(route('pedido.confirmacion', $pedido))
+        ->assertSee('Descargar ticket')
+        ->assertSee('Tel. 3481234567');
+    $this->get(route('pedido.ticket', $pedido))
+        ->assertOk()
+        ->assertDownload("ticket-{$pedido->folio}.pdf");
+});
+
+test('otra persona con el folio de un pedido de invitado no lo descarga (403)', function () {
+    // Dado: pedido de invitado hecho en otro navegador (esta sesión no tiene su folio)
+    $pedido = Pedido::factory()->for($this->planta)->create(['user_id' => null]);
+
+    // Cuando / Entonces
+    $this->get(route('pedido.confirmacion', $pedido))->assertDontSee('Descargar ticket');
+    $this->get(route('pedido.ticket', $pedido))->assertForbidden();
+});
+
+test('el folio guardado en la sesión no sirve para el pedido de otro invitado', function () {
+    $mio = Pedido::factory()->for($this->planta)->create(['user_id' => null]);
+    $otro = Pedido::factory()->for($this->planta)->create(['user_id' => null]);
+
+    $this->withSession(['pedidos_invitado' => [$mio->folio]])
+        ->get(route('pedido.ticket', $otro))
+        ->assertForbidden();
 });
 
 test('con un folio que no existe responde 404', function () {

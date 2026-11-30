@@ -188,7 +188,8 @@ test('la confirmación muestra el pedido sin el teléfono del cliente', function
         ->post(route('checkout.store'), $this->datos);
     $pedido = Pedido::sole();
 
-    // Cuando
+    // Cuando: otra persona abre el enlace (sesión vacía: no es el invitado que hizo el pedido)
+    $this->flushSession();
     $respuesta = $this->get(route('pedido.confirmacion', $pedido));
 
     // Entonces: cualquiera con el enlace puede verla, por eso no lleva el teléfono
