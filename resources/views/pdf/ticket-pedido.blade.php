@@ -1,35 +1,54 @@
-{{-- Ticket del pedido en PDF (TicketPedidoController). dompdf solo entiende CSS sencillo:
-     nada de Bootstrap ni flexbox, por eso los estilos van aquí mismo y se usan tablas.
+{{-- Ticket del pedido en PDF (TicketPedidoController). Lo descarga el cliente: lleva el logo y los colores
+     de la marca (naranja #e0701b, amarillo #f5c12e, gris #2e3236). Los reportes internos van sin color.
+     dompdf solo entiende CSS sencillo: nada de Bootstrap ni flexbox, por eso los estilos van aquí y se usan tablas.
      DejaVu Sans viene con dompdf y sí tiene acentos, ñ y el signo ×. --}}
+@php
+    // El logo va incrustado (data URI): dompdf no tiene que abrir archivos ni salir a internet
+    $logo = 'data:image/jpeg;base64,'.base64_encode(file_get_contents(public_path('images/logo-construblock.jpg')));
+@endphp
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>Ticket {{ $pedido->folio }}</title>
     <style>
-        body { font-family: 'DejaVu Sans', sans-serif; font-size: 12px; color: #222; }
-        h1 { font-size: 22px; margin: 0; color: #e0701b; }
-        h2 { font-size: 14px; margin: 18px 0 6px; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 12px; color: #2e3236; }
+        h1 { font-size: 24px; margin: 0; color: #e0701b; }
+        h2 { font-size: 14px; margin: 18px 0 6px; border-bottom: 2px solid #f5c12e; padding-bottom: 3px; color: #e0701b; }
         .centro { text-align: center; }
         .derecha { text-align: right; }
         .gris { color: #666; }
-        .folio { font-size: 16px; font-weight: bold; margin-top: 10px; }
         table { width: 100%; border-collapse: collapse; }
-        .productos th { background: #f2f2f2; text-align: left; padding: 6px; }
+        .encabezado { border-bottom: 4px solid #e0701b; padding-bottom: 10px; }
+        .encabezado td { vertical-align: middle; }
+        .encabezado .logo { width: 80px; }
+        .encabezado .folio { text-align: right; }
+        .folio-numero { font-size: 16px; font-weight: bold; color: #2e3236; }
+        .productos th { background: #2e3236; color: #fff; text-align: left; padding: 6px; }
+        .productos .derecha { text-align: right; } /* más específico que ".productos th" */
         .productos td { padding: 6px; border-bottom: 1px solid #eee; }
         .total td { font-size: 15px; font-weight: bold; padding-top: 10px; }
+        .total .monto { color: #e0701b; }
         .datos td { padding: 3px 0; vertical-align: top; }
         .datos td:first-child { width: 120px; font-weight: bold; }
-        .pie { margin-top: 30px; font-size: 11px; }
+        .pie { margin-top: 30px; font-size: 11px; border-top: 1px solid #f5c12e; padding-top: 8px; }
     </style>
 </head>
 <body>
-    <div class="centro">
-        <h1>{{ config('app.name') }}</h1>
-        <div class="gris">{{ $pedido->sucursal->nombre }} · {{ $pedido->sucursal->direccion }} · Tel. {{ $pedido->sucursal->telefono }}</div>
-        <div class="folio">Pedido {{ $pedido->folio }}</div>
-        <div class="gris">{{ $pedido->created_at->format('d/m/Y H:i') }}</div>
-    </div>
+    <table class="encabezado">
+        <tr>
+            <td class="logo"><img src="{{ $logo }}" alt="" width="70" height="70"></td>
+            <td>
+                <h1>{{ config('app.name') }}</h1>
+                <div class="gris">{{ $pedido->sucursal->nombre }} · {{ $pedido->sucursal->direccion }}</div>
+                <div class="gris">Tel. {{ $pedido->sucursal->telefono }}</div>
+            </td>
+            <td class="folio">
+                <div class="folio-numero">Pedido {{ $pedido->folio }}</div>
+                <div class="gris">{{ $pedido->created_at->format('d/m/Y H:i') }}</div>
+            </td>
+        </tr>
+    </table>
 
     <h2>Cliente y entrega</h2>
     <table class="datos">
@@ -90,7 +109,7 @@
             </tr>
         @endif
         <tr>
-            <td class="derecha">Total: ${{ number_format($pedido->total, 2) }}</td>
+            <td class="derecha">Total: <span class="monto">${{ number_format($pedido->total, 2) }}</span></td>
         </tr>
     </table>
 

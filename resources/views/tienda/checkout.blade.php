@@ -52,8 +52,7 @@
                             <div>
                                 <label for="notas" class="form-label">Notas <span class="text-body-secondary">(opcional)</span></label>
                                 <textarea class="form-control @error('notas') is-invalid @enderror" id="notas" name="notas"
-                                    rows="3" maxlength="500"
-                                    placeholder="Por ejemplo: sin cebolla, salsa aparte...">{{ old('notas') }}</textarea>
+                                    rows="3" maxlength="500">{{ old('notas') }}</textarea>
                                 @error('notas')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

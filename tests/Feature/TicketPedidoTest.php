@@ -100,5 +100,14 @@ test('el ticket trae el folio, la planta, el material, el flete y el total', fun
         ->assertSee('Ana López')
         ->assertSeeInOrder(['Block hueco', '100', '$20.00 / pieza', '$2,000.00'])
         ->assertSee('Flete: $300.00')
-        ->assertSee('Total: $2,300.00');
+        ->assertSeeInOrder(['Total:', '$2,300.00']);
+});
+
+test('el ticket lleva el logo de Construblock incrustado', function () {
+    // Cuando
+    $vista = $this->view('pdf.ticket-pedido', ['pedido' => $this->pedido->load('productos', 'sucursal')]);
+
+    // Entonces: la imagen va dentro del PDF (data URI), no como archivo ni enlace externo
+    $logo = base64_encode(file_get_contents(public_path('images/logo-construblock.jpg')));
+    $vista->assertSee('src="data:image/jpeg;base64,'.$logo.'"', false);
 });

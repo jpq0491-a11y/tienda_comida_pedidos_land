@@ -1,5 +1,6 @@
-{{-- Reporte de ventas en PDF (ReporteVentas::pdf()). Igual que el ticket: dompdf solo entiende CSS sencillo,
-     así que nada de Bootstrap ni flexbox; se usan tablas. DejaVu Sans trae acentos y ñ. --}}
+{{-- Reporte de ventas en PDF (ReporteVentas::pdf()). Es un documento interno: va sin color (negro y grises)
+     para imprimirse bien en cualquier impresora; el diseño con la marca es solo para lo que ve el cliente.
+     dompdf solo entiende CSS sencillo, así que nada de Bootstrap ni flexbox; se usan tablas. DejaVu Sans trae acentos y ñ. --}}
 @php($periodo = App\Services\ReporteVentas::PERIODOS[$reporte->periodo])
 <!DOCTYPE html>
 <html lang="es">
@@ -7,8 +8,8 @@
     <meta charset="UTF-8">
     <title>Reporte de ventas · {{ $periodo }} {{ $reporte->titulo() }}</title>
     <style>
-        body { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; color: #222; }
-        h1 { font-size: 20px; margin: 0; color: #e0701b; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; color: #000; }
+        h1 { font-size: 20px; margin: 0; }
         h2 { font-size: 13px; margin: 18px 0 6px; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
         .centro { text-align: center; }
         .derecha { text-align: right; }

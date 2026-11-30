@@ -113,6 +113,15 @@ test('la vista del PDF trae el resumen, las ventas por día, el material y los p
         ->toContain('Cliente del lunes');
 });
 
+test('el PDF del reporte es interno: sin logo ni colores de la marca', function () {
+    $html = view('pdf.reporte-ventas', ['reporte' => ReporteVentas::del('dia', today())])->render();
+
+    // Naranja #e0701b y amarillo #f5c12e son de lo que ve el cliente (ticket, tienda)
+    expect($html)->not->toContain('#e0701b')
+        ->not->toContain('#f5c12e')
+        ->not->toContain('<img');
+});
+
 /* ---------- Enviar a Telegram ---------- */
 
 test('el botón de Telegram solo aparece si el bot está configurado', function () {
