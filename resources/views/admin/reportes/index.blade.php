@@ -1,8 +1,21 @@
 <x-layout-admin titulo="Reportes de ventas">
     <x-titulo-pagina titulo="Reportes de ventas">
-        <a href="{{ route('admin.reportes.pdf', ['periodo' => $reporte->periodo, 'fecha' => $fecha]) }}" class="btn btn-danger">
-            <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.reportes.pdf', ['periodo' => $reporte->periodo, 'fecha' => $fecha]) }}" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
+            </a>
+            {{-- Manda el mismo reporte (PDF + resumen) al chat de Telegram; solo si el bot está configurado --}}
+            @if ($telegramConfigurado)
+                <form action="{{ route('admin.reportes.telegram') }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="periodo" value="{{ $reporte->periodo }}">
+                    <input type="hidden" name="fecha" value="{{ $fecha }}">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-telegram"></i> Enviar a Telegram
+                    </button>
+                </form>
+            @endif
+        </div>
     </x-titulo-pagina>
 
     <x-errores-formulario />

@@ -42,6 +42,25 @@ class Telegram
             ->throw();
     }
 
+    /**
+     * Manda un archivo (por ejemplo el PDF de un reporte) con un texto corto debajo.
+     * Telegram permite hasta 1024 caracteres en el texto (caption) y 50 MB en el archivo.
+     *
+     * @throws RequestException si Telegram responde con error
+     */
+    public function enviarDocumento(string $contenido, string $nombreArchivo, string $html): void
+    {
+        // attach() manda la petición como multipart/form-data, como un formulario con un archivo
+        Http::timeout(30)
+            ->attach('document', $contenido, $nombreArchivo)
+            ->post($this->url('sendDocument'), [
+                'chat_id' => config('services.telegram.chat_id'),
+                'caption' => $html,
+                'parse_mode' => 'HTML',
+            ])
+            ->throw();
+    }
+
     private function url(string $metodo): string
     {
         return self::API.config('services.telegram.token').'/'.$metodo;

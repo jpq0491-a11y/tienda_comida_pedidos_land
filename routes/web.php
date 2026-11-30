@@ -49,6 +49,8 @@ Route::middleware(['auth', 'can:administrar'])->prefix('admin')->name('admin.')-
     // Reportes de ventas por día, semana o mes (?periodo=semana&fecha=2026-11-30)
     Route::get('reportes', [ReporteVentasController::class, 'index'])->name('reportes.index');
     Route::get('reportes/pdf', [ReporteVentasController::class, 'descargar'])->name('reportes.pdf');
+    // POST: no muestra nada, hace algo (manda el reporte al chat de Telegram)
+    Route::post('reportes/telegram', [ReporteVentasController::class, 'enviarTelegram'])->name('reportes.telegram');
     Route::resource('categorias', CategoriaController::class)->except('show');
     // CRUD completo (con show), como pide la rúbrica
     Route::resource('productos', ProductoController::class);
