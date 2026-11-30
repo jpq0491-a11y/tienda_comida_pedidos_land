@@ -27,14 +27,8 @@
                                 <a href="{{ route('admin.categorias.edit', $categoria) }}" class="btn btn-sm btn-outline-secondary">
                                     <i class="bi bi-pencil"></i> Editar
                                 </a>
-                                <form action="{{ route('admin.categorias.destroy', $categoria) }}" method="POST" class="d-inline"
-                                    onsubmit="return confirm('¿Seguro que quieres borrar esta categoría?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-trash"></i> Borrar
-                                    </button>
-                                </form>
+                                <x-boton-borrar :action="route('admin.categorias.destroy', $categoria)"
+                                    mensaje="¿Seguro que quieres borrar esta categoría?" chico class="d-inline" />
                             </td>
                         </tr>
                     @empty
