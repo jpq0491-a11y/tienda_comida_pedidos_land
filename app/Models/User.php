@@ -60,4 +60,10 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(Pedido::class);
     }
+
+    // Avisos a Telegram que escribió el admin en el panel
+    public function avisos(): HasMany
+    {
+        return $this->hasMany(Aviso::class);
+    }
 }

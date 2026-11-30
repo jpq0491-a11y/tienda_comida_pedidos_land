@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AvisoController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\CategoriaController;
@@ -51,6 +52,8 @@ Route::middleware(['auth', 'can:administrar'])->prefix('admin')->name('admin.')-
     Route::get('reportes/pdf', [ReporteVentasController::class, 'descargar'])->name('reportes.pdf');
     // POST: no muestra nada, hace algo (manda el reporte al chat de Telegram)
     Route::post('reportes/telegram', [ReporteVentasController::class, 'enviarTelegram'])->name('reportes.telegram');
+    // Avisos a Telegram: el formulario está en el mismo index; un aviso enviado no se edita ni se borra
+    Route::resource('avisos', AvisoController::class)->only(['index', 'store']);
     Route::resource('categorias', CategoriaController::class)->except('show');
     // CRUD completo (con show), como pide la rúbrica
     Route::resource('productos', ProductoController::class);

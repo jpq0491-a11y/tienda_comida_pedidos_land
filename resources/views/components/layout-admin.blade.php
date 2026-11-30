@@ -63,6 +63,12 @@
                                 <i class="bi bi-file-earmark-bar-graph"></i> Reportes
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.avisos.*') ? 'active' : '' }}"
+                                href="{{ route('admin.avisos.index') }}">
+                                <i class="bi bi-megaphone"></i> Avisos
+                            </a>
+                        </li>
                     </ul>
                 @endcan
 
