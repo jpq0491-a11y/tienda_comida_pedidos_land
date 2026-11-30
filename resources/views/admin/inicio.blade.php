@@ -36,6 +36,12 @@
                             @endif
                         </ul>
                     </div>
+                    {{-- Sin fecha, el reporte toma el día de hoy (el mismo periodo de esta tarjeta) --}}
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ route('admin.reportes.index', ['periodo' => $reporte->periodo]) }}" class="small">
+                            Ver reporte <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
         @endforeach

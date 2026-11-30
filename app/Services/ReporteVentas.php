@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Models\Pedido;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Barryvdh\DomPDF\PDF as DomPdf;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Collection;
 use InvalidArgumentException;
 
@@ -18,7 +21,8 @@ use InvalidArgumentException;
  */
 class ReporteVentas
 {
-    public const PERIODOS = ['dia', 'semana', 'mes'];
+    // Clave (la que viaja en la URL) => texto que ve el admin
+    public const PERIODOS = ['dia' => 'Día', 'semana' => 'Semana', 'mes' => 'Mes'];
 
     /**
      * @param  Collection<int, Pedido>  $pedidos  todos los pedidos del periodo, con 'productos' cargado
@@ -37,9 +41,10 @@ class ReporteVentas
     {
         [$desde, $hasta] = self::rango($periodo, $fecha);
 
-        // Una sola consulta para los pedidos y otra para sus productos (eager loading)
+        // Eager loading: productos (material vendido) y sucursal + detalles_count (tabla admin.pedidos._tabla)
         $pedidos = Pedido::whereBetween('created_at', [$desde, $hasta])
-            ->with('productos')
+            ->with(['productos', 'sucursal'])
+            ->withCount('detalles')
             ->oldest('id')
             ->get();
 
@@ -95,6 +100,50 @@ class ReporteVentas
     public function aDomicilio(): int
     {
         return $this->vendidos()->where('tipo_entrega', 'domicilio')->count();
+    }
+
+    /**
+     * Ventas de cada día del periodo (para la semana y el mes), incluidos los días sin ventas.
+     * Si el periodo es el actual, termina hoy: los días que no han pasado no se listan.
+     *
+     * @return \Illuminate\Support\Collection<string, array{fecha: CarbonImmutable, pedidos: int, total: float}>
+     */
+    public function porDia(): \Illuminate\Support\Collection
+    {
+        $porFecha = $this->vendidos()->groupBy(fn (Pedido $pedido) => $pedido->created_at->format('Y-m-d'));
+        $ultimoDia = $this->hasta->min(today())->startOfDay();
+
+        return collect(CarbonPeriod::create($this->desde->startOfDay(), $ultimoDia))
+            ->mapWithKeys(function ($dia) use ($porFecha) {
+                $pedidos = $porFecha->get($dia->format('Y-m-d'), collect());
+
+                return [$dia->format('Y-m-d') => [
+                    'fecha' => CarbonImmutable::instance($dia),
+                    'pedidos' => $pedidos->count(),
+                    'total' => (float) $pedidos->sum('total'),
+                ]];
+            });
+    }
+
+    /**
+     * El reporte en PDF (vista pdf.reporte-ventas). Lo descarga el panel y, más adelante, se manda a Telegram.
+     */
+    public function pdf(): DomPdf
+    {
+        // font_subsetting: incrusta solo las letras que se usan de DejaVu Sans (de ~860 KB a unos cuantos KB)
+        return Pdf::loadView('pdf.reporte-ventas', ['reporte' => $this])
+            ->setPaper('letter')
+            ->setOption('enable_font_subsetting', true);
+    }
+
+    /**
+     * reporte-ventas-dia-2026-11-30.pdf, reporte-ventas-semana-2026-11-30.pdf (lunes) o reporte-ventas-mes-2026-11.pdf
+     */
+    public function nombreArchivo(): string
+    {
+        $fecha = $this->periodo === 'mes' ? $this->desde->format('Y-m') : $this->desde->format('Y-m-d');
+
+        return "reporte-ventas-{$this->periodo}-{$fecha}.pdf";
     }
 
     /**

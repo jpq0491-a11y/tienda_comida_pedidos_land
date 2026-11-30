@@ -10,6 +10,7 @@ use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MisPedidosController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\ReporteVentasController;
 use App\Http\Controllers\TicketPedidoController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +46,9 @@ Route::middleware('auth')->group(function () {
 // Panel de administración: requiere sesión iniciada y pasar el Gate 'administrar'
 Route::middleware(['auth', 'can:administrar'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', InicioAdminController::class)->name('inicio');
+    // Reportes de ventas por día, semana o mes (?periodo=semana&fecha=2026-11-30)
+    Route::get('reportes', [ReporteVentasController::class, 'index'])->name('reportes.index');
+    Route::get('reportes/pdf', [ReporteVentasController::class, 'descargar'])->name('reportes.pdf');
     Route::resource('categorias', CategoriaController::class)->except('show');
     // CRUD completo (con show), como pide la rúbrica
     Route::resource('productos', ProductoController::class);

@@ -57,6 +57,12 @@
                                 <i class="bi bi-people"></i> Clientes
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.reportes.*') ? 'active' : '' }}"
+                                href="{{ route('admin.reportes.index') }}">
+                                <i class="bi bi-file-earmark-bar-graph"></i> Reportes
+                            </a>
+                        </li>
                     </ul>
                 @endcan
 
