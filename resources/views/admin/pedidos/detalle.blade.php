@@ -18,7 +18,7 @@
                     <label for="estado" class="col-form-label fw-semibold">Estado del pedido</label>
                 </div>
                 <div class="col-auto">
-                    <select id="estado" name="estado" class="form-select @error('estado') is-invalid @enderror">
+                    <select id="estado" name="estado" class="form-select @error('estado') is-invalid @enderror" required>
                         @foreach ([...App\Models\Pedido::ESTADOS_PENDIENTES, ...App\Models\Pedido::ESTADOS_REALIZADOS] as $estado)
                             {{-- old() conserva lo elegido si la validación falla --}}
                             <option value="{{ $estado }}" @selected(old('estado', $pedido->estado) === $estado)>
