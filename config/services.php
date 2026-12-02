@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Bot de Telegram del negocio (App\Services\Telegram). El token lo da @BotFather;
+    // chat_id es el chat o grupo donde llegan los avisos. Si falta alguno, no se manda nada.
+    'telegram' => [
+        'token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('TELEGRAM_CHAT_ID'),
+    ],
+
 ];

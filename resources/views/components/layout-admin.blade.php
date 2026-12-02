@@ -57,10 +57,26 @@
                                 <i class="bi bi-people"></i> Clientes
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.reportes.*') ? 'active' : '' }}"
+                                href="{{ route('admin.reportes.index') }}">
+                                <i class="bi bi-file-earmark-bar-graph"></i> Reportes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.avisos.*') ? 'active' : '' }}"
+                                href="{{ route('admin.avisos.index') }}">
+                                <i class="bi bi-megaphone"></i> Avisos
+                            </a>
+                        </li>
                     </ul>
                 @endcan
 
                 <div class="d-flex align-items-center gap-3 ms-auto">
+                    {{-- Ir a la tienda pública; desde ahí el botón "Panel" de la navbar regresa aquí --}}
+                    <a class="btn btn-outline-light btn-sm" href="{{ route('home') }}">
+                        <i class="bi bi-shop"></i> Ver tienda
+                    </a>
                     <span class="navbar-text">
                         <i class="bi bi-person-circle"></i> {{ auth()->user()->name }}
                     </span>

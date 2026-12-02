@@ -22,8 +22,10 @@ class TicketPedidoController extends Controller
         $pedido->load('productos', 'sucursal');
 
         // loadView arma el PDF a partir de una vista Blade normal (con CSS sencillo: dompdf no entiende Bootstrap)
+        // font_subsetting: incrusta solo las letras usadas de DejaVu Sans (el PDF baja de ~860 KB a decenas de KB)
         return Pdf::loadView('pdf.ticket-pedido', ['pedido' => $pedido])
             ->setPaper('letter')
+            ->setOption('enable_font_subsetting', true)
             ->download("ticket-{$pedido->folio}.pdf");
     }
 }

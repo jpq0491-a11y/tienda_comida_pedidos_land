@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePedidoRequest;
+use App\Jobs\AvisarPedidoTelegram;
 use App\Mail\PedidoConfirmado;
 use App\Mail\PedidoNuevo;
 use App\Models\Pedido;
@@ -11,6 +12,7 @@ use App\Models\User;
 use App\Services\CalculadoraDistancia;
 use App\Services\CalculadoraFlete;
 use App\Services\Carrito;
+use App\Services\Telegram;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -123,7 +125,14 @@ class CheckoutController extends Controller
         // El pedido ya está guardado: se vacía el carrito
         session()->forget('carrito');
 
+        // El invitado no tiene cuenta: su folio queda en la sesión para que pueda bajar su ticket
+        // desde este navegador (PedidoPolicy@view). Se pierde al cerrar el navegador o la sesión.
+        if ($userId === null) {
+            session()->push('pedidos_invitado', $pedido->folio);
+        }
+
         $this->avisarAdministradores($pedido);
+        $this->avisarPorTelegram($pedido);
         $this->confirmarAlCliente($pedido);
 
         return redirect()->route('pedido.confirmacion', $pedido)
@@ -157,6 +166,23 @@ class CheckoutController extends Controller
 
         try {
             Mail::to($correos)->send(new PedidoNuevo($pedido));
+        } catch (Throwable $error) {
+            report($error);
+        }
+    }
+
+    /**
+     * Aviso al chat de Telegram del negocio (solo si el .env tiene el token y el chat).
+     * Igual que los correos: va en cola, y si no se puede guardar el trabajo solo se registra el error.
+     */
+    private function avisarPorTelegram(Pedido $pedido): void
+    {
+        if (! app(Telegram::class)->configurado()) {
+            return;
+        }
+
+        try {
+            AvisarPedidoTelegram::dispatch($pedido);
         } catch (Throwable $error) {
             report($error);
         }
